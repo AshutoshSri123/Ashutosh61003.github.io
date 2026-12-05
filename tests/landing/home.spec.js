@@ -242,18 +242,14 @@ test("retired personal pages return to the minimal homepage", async ({
   }
 });
 
-for (const [company, anchor, role] of [
-  ["Flurn", "flurn", "Product Engineer"],
-  ["Hugsy", "hugsy", "Product Management Intern"],
-]) {
-  test(`the homepage link lands on the ${company} heading and role`, async ({ page }) => {
+for (const company of ["Flurn", "Hugsy"]) {
+  test(`the homepage ${company} link opens Work at the top`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 667 });
     await page.goto("/");
     await page.getByRole("link", { name: company, exact: true }).click();
-    await expect(page).toHaveURL(`/work#${anchor}`);
-    const section = page.getByRole("region", { name: company, exact: true });
-    await expect(section.getByRole("heading", { name: company })).toBeInViewport({ ratio: 1 });
-    await expect(section.getByRole("button", { name: new RegExp(role) })).toBeInViewport({ ratio: 1 });
+    await expect(page).toHaveURL("/work");
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
   });
 }
 
