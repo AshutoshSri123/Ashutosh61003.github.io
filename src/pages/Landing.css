@@ -6,33 +6,14 @@
   font-weight: 400;
   font-display: swap;
 }
-html:is(.landing-mode, .portfolio-mode) {
-  --c-text-main: #222222;
-  --landing-bg: #fcfcfc;
-  --landing-text: #222222;
-  background: var(--landing-bg);
-  color-scheme: light;
-}
 html.landing-mode {
   height: 100%;
   overflow: hidden;
-}
-html:is(.landing-mode, .portfolio-mode).personal-dark {
-  --landing-bg: #040404;
-  --landing-text: #e8e8e8;
-  color-scheme: dark;
 }
 html.landing-mode body {
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: var(--landing-bg);
-  color: var(--landing-text);
-  transition: none;
-}
-html.landing-mode body::before,
-html.landing-mode body::after {
-  display: none;
 }
 html.landing-mode #root {
   min-height: 0;
@@ -239,11 +220,6 @@ html.landing-mode #root {
   .mobile-menu-grid a { opacity: 0; transform: translateY(8px); transition: opacity 180ms ease, transform 300ms ease; }
   .is-expanded .mobile-menu-grid a { opacity: 1; transform: none; transition: opacity 400ms ease 100ms, transform 550ms cubic-bezier(.22,1,.36,1) 100ms; }
 }
-/* Apply theme colors in one frame so inherited text never lags behind the page. */
-html.landing-mode,
-html.landing-mode body,
-.landing-page,
-.landing-portrait img { transition: none; }
 .landing-theme { -webkit-tap-highlight-color: transparent; outline: none; border-radius: 50%; }
 .landing-page .landing-theme:focus-visible { outline: 1px solid currentColor; border-radius: 50%; outline-offset: 2px; }
 .landing-theme:active { transform: scale(.9); }

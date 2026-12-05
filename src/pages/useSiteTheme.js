@@ -16,7 +16,6 @@ export default function useSiteTheme() {
     } catch {
       /* Optional preference storage. */
     }
-    return () => document.documentElement.classList.remove("personal-dark");
   }, [dark]);
 
   return [dark, () => setDark((value) => !value)];

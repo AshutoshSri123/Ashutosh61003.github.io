@@ -21,9 +21,6 @@
   --c-text-muted: #666666;
   --c-border: #E6EBF1;
 
-  --sky-bg:
-    linear-gradient(180deg, #168eea 0%, #20a2f3 42%, #75ccfb 78%, #f0fbff 100%);
-
   /* Mesh Gradients */
   --gradient-mesh: radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%),
     radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 1) 0, transparent 50%),
@@ -61,7 +58,6 @@
   --radius-lg: 24px;
 
   /* New Theme Variables for Glass/Gradients */
-  --bg-gradient: var(--sky-bg);
   --glass-bg: rgba(255, 255, 255, 0.28);
   --glass-border: rgba(255, 255, 255, 0.5);
   --glass-text: #0A2540;
@@ -74,7 +70,7 @@
 
 /* Dark Mode Overrides - Deep & Rich */
 [data-theme="dark"] {
-  --c-bg: #188eea;
+  --c-bg: #040404;
   --c-surface: #121212;
   --c-text-main: #FFFFFF;
   --c-text-muted: #A0A0A0;
@@ -84,7 +80,6 @@
   --shadow-md: 0 13px 27px -5px rgba(0, 0, 0, 0.5);
 
   /* Dark Gradients & Glass */
-  --bg-gradient: var(--sky-bg);
   --glass-bg: rgba(255, 255, 255, 0.12);
   --glass-border: rgba(255, 255, 255, 0.2);
   --glass-text: #FFFFFF;

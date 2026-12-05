@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Moon, Sun, Home, Briefcase, Layers, Mail, Plus, User, BookOpen, History, Lightbulb, LogIn } from "lucide-react";
 import "./Landing.css";
 import Timeline from "./Timeline";
-import useSiteTheme from "./useSiteTheme";
 import ReactMarkdown from "react-markdown";
 
 // Unsupported or disabled vibration must never interrupt navigation.
@@ -62,7 +61,7 @@ function LocalDateTime() {
   );
 }
 
-export default function Landing() {
+export default function Landing({ dark, toggleTheme }) {
   const { pathname: rawPathname } = useLocation();
   const pathname = rawPathname.replace(/\/+$/, "") || "/";
   const navigate = useNavigate();
@@ -210,7 +209,6 @@ export default function Landing() {
     setSelection(-1);
   }, [pathname]);
   const pageRef = useRef(null);
-  const [dark, toggleTheme] = useSiteTheme();
   useLayoutEffect(() => {
     // Restart CSS entrances without remounting forms, navigation, or account state.
     const entranceElements = [...(pageRef.current?.querySelectorAll("*") || [])]

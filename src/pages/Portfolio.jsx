@@ -6,7 +6,6 @@ import Home from "./Home";
 import Projects from "./Projects";
 import Work from "./Work";
 import { certifications } from "./portfolio-credentials";
-import useSiteTheme from "./useSiteTheme";
 import "./Portfolio.css";
 
 function Certifications() {
@@ -30,9 +29,8 @@ const pages = [
   { path: "/contact", label: "Contact", title: "Contact", icon: Mail, content: Contact },
 ];
 
-export default function Portfolio() {
+export default function Portfolio({ dark, toggleTheme }) {
   const { pathname, hash } = useLocation();
-  const [dark, toggleTheme] = useSiteTheme();
   const path = pathname.replace(/\/+$/, "");
   const activePage = pages.find((page) => `/portfolio${page.path}` === path);
   const title = activePage?.title;

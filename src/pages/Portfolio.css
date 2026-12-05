@@ -6,14 +6,6 @@ html.portfolio-mode {
 html.portfolio-mode body {
   height: auto;
   overflow: visible;
-  background: var(--landing-bg);
-  color: var(--landing-text);
-  transition: none;
-}
-
-html.portfolio-mode body::before,
-html.portfolio-mode body::after {
-  display: none;
 }
 
 .portfolio-page {

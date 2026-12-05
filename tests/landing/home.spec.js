@@ -72,6 +72,52 @@ test("theme switches immediately and both portraits remain preloaded", async ({
     "rgb(252, 252, 252)",
   );
 });
+for (const [theme, background] of [["light", "rgb(252, 252, 252)"], ["dark", "rgb(4, 4, 4)"]]) {
+  test(`the ${theme} background is ready before the app runs on direct entries and reloads`, async ({ page }) => {
+    await page.addInitScript(value => localStorage.setItem("personal-theme", value), theme);
+    await page.route("**/main.jsx", route => route.abort());
+
+    for (const path of ["/", "/portfolio/", "/portfolio/projects/"]) {
+      await page.goto(path);
+      await expect(page.locator("#root")).toBeEmpty();
+      for (const selector of ["html", "body"]) {
+        await expect(page.locator(selector)).toHaveCSS("background-color", background);
+        await expect(page.locator(selector)).toHaveCSS("background-image", "none");
+      }
+      await page.reload();
+      await expect(page.locator("body")).toHaveCSS("background-color", background);
+    }
+  });
+}
+
+test("a pending portfolio download keeps the dark background between pages", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("personal-theme", "dark"));
+  await page.goto("/");
+  let finishDownload;
+  const downloading = new Promise(resolve => { finishDownload = resolve; });
+  await page.route("**/pages/Portfolio.jsx*", async route => {
+    await downloading;
+    await route.continue();
+  });
+
+  try {
+    const request = page.waitForRequest("**/pages/Portfolio.jsx*");
+    await page.getByRole("link", { name: "Ashutosh Srivastava — open portfolio" }).click();
+    await request;
+    await expect(page).toHaveURL(/\/portfolio$/);
+    await expect(page.locator("#root")).toBeEmpty();
+    for (const selector of ["html", "body"]) {
+      await expect(page.locator(selector)).toHaveCSS("background-color", "rgb(4, 4, 4)");
+      await expect(page.locator(selector)).toHaveCSS("background-image", "none");
+    }
+  } finally {
+    finishDownload();
+  }
+
+  await expect(page.getByRole("navigation", { name: "Portfolio navigation" })).toBeVisible();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(4, 4, 4)");
+});
+
 test("the homepage navbar opens the editorial portfolio and its own navigation", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");

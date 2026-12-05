@@ -7,9 +7,11 @@ import {
   useLocation,
 } from "react-router-dom";
 import Landing from "./pages/Landing";
+import useSiteTheme from "./pages/useSiteTheme";
 const Portfolio = React.lazy(() => import("./pages/Portfolio"));
 function Layout() {
   const { pathname } = useLocation();
+  const [dark, toggleTheme] = useSiteTheme();
   const portfolio = /^\/portfolio(?:\/|$)/.test(pathname);
   React.useLayoutEffect(() => {
     document.documentElement.classList.toggle("landing-mode", !portfolio);
@@ -22,13 +24,15 @@ function Layout() {
   }, [portfolio]);
   return (
     <Routes>
-      {["/", "/work", "/projects", "/identity", "/thoughts", "/blogs", "/timeline", "/contact", "/dreams", "/login", "/privacy"].map((path) => <Route key={path} path={path} element={<Landing />} />)}
+      {["/", "/work", "/projects", "/identity", "/thoughts", "/blogs", "/timeline", "/contact", "/dreams", "/login", "/privacy"].map((path) => (
+        <Route key={path} path={path} element={<Landing dark={dark} toggleTheme={toggleTheme} />} />
+      ))}
       <Route path="/photography" element={<Navigate to="/timeline" replace />} />
       <Route
         path="/portfolio/*"
         element={
           <React.Suspense fallback={null}>
-            <Portfolio />
+            <Portfolio dark={dark} toggleTheme={toggleTheme} />
           </React.Suspense>
         }
       />

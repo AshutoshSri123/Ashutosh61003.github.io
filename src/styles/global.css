@@ -15,12 +15,6 @@ html,
 body {
     height: 100%;
     font-family: var(--font-body);
-    background-color: #168eea;
-    background: var(--bg-gradient);
-    background-attachment: fixed;
-    background-size: cover;
-    color: var(--c-text-main);
-    transition: color 0.5s var(--ease-out);
     overflow-x: hidden;
     overscroll-behavior: none;
     overscroll-behavior-x: none;
@@ -43,39 +37,6 @@ body,
     min-height: 100%;
     overscroll-behavior: none;
     overscroll-behavior-x: none;
-}
-
-body::before,
-body::after {
-    content: '';
-    position: fixed;
-    inset: -18vh -28vw;
-    z-index: 0;
-    pointer-events: none;
-    will-change: transform;
-}
-
-body::before {
-    background:
-        radial-gradient(ellipse 420px 140px at 8% 22%, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.34) 32%, transparent 68%),
-        radial-gradient(ellipse 540px 180px at 21% 18%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.2) 34%, transparent 72%),
-        radial-gradient(ellipse 620px 210px at 48% 28%, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.28) 36%, transparent 72%),
-        radial-gradient(ellipse 460px 150px at 72% 18%, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.2) 38%, transparent 74%),
-        radial-gradient(ellipse 760px 240px at 94% 34%, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.24) 34%, transparent 76%);
-    filter: blur(16px);
-    opacity: 0.88;
-    animation: clouds-drift-wide 72s linear infinite alternate;
-}
-
-body::after {
-    background:
-        radial-gradient(ellipse 700px 220px at 5% 56%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.16) 35%, transparent 72%),
-        radial-gradient(ellipse 500px 160px at 33% 48%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.18) 38%, transparent 76%),
-        radial-gradient(ellipse 780px 250px at 68% 58%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.16) 36%, transparent 76%),
-        radial-gradient(ellipse 560px 180px at 102% 48%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.18) 34%, transparent 72%);
-    filter: blur(22px);
-    opacity: 0.74;
-    animation: clouds-drift-soft 104s linear infinite alternate;
 }
 
 #root {
@@ -247,33 +208,6 @@ h1.hero-title {
 
     100% {
         transform: translate(50px, 50px);
-    }
-}
-
-@keyframes clouds-drift-wide {
-    0% {
-        transform: translate3d(-3vw, -1vh, 0) scale(1);
-    }
-
-    100% {
-        transform: translate3d(9vw, 2vh, 0) scale(1.04);
-    }
-}
-
-@keyframes clouds-drift-soft {
-    0% {
-        transform: translate3d(6vw, 1vh, 0) scale(1.03);
-    }
-
-    100% {
-        transform: translate3d(-10vw, -2vh, 0) scale(1);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    body::before,
-    body::after {
-        animation: none;
     }
 }
 

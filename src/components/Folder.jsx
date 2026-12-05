@@ -15,7 +15,7 @@ const darkenColor = (hex, percent) => {
     return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase()}`;
 };
 
-const Folder = ({ color = '#168eea', size = 1, items = [], className = '' }) => {
+const Folder = ({ color = '#777777', size = 1, items = [], className = '' }) => {
     const [isOpen, setIsOpen] = useState(false);
     const papers = items.slice(0, 3);
     while (papers.length < 3) papers.push(null);
