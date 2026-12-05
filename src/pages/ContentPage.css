@@ -244,7 +244,17 @@ html.reading-mode body {
   display: block;
   width: 100%;
   padding-bottom: 4rem;
-  resize: vertical;
+  resize: none;
+}
+
+.portfolio-form textarea:focus {
+  outline: none;
+  border-radius: .75rem;
+  background: #e4e4e4;
+}
+
+.personal-dark .portfolio-form textarea:focus {
+  background: #292929;
 }
 
 .portfolio-form .message-send {

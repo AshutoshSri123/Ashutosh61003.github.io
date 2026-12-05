@@ -153,6 +153,9 @@ test("the public contact form submits without an account", async ({ page }) => {
   await page.getByLabel("Email address").fill("visitor@example.com");
   const send = page.getByRole("button", { name: "Send message", exact: true });
   const message = page.getByLabel("Message", { exact: true });
+  await message.focus();
+  await expect(message).toHaveCSS("outline-style", "none");
+  await expect(message).toHaveCSS("resize", "none");
   await expect(send).toBeDisabled();
   await expect(send).toHaveCSS("opacity", "0.35");
   await message.fill("   ");
