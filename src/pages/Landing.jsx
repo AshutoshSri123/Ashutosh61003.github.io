@@ -83,37 +83,38 @@ export default function Landing({ dark, toggleTheme }) {
       </button>
       {isHome && <div className="landing-content">
         <header className="landing-profile">
-        <div
-          className="landing-portrait"
-          role="img"
-          aria-label="Portrait of Ashutosh Srivastava"
-        >
-          <img
-            className="landing-portrait-light"
-            src="/images/ashutosh-diptych-light.webp"
-            width="180"
-            height="180"
-            alt=""
-            fetchPriority="high"
-          />
-          <img
-            className="landing-portrait-dark"
-            src="/images/ashutosh-diptych-dark.webp"
-            width="180"
-            height="180"
-            alt=""
-            fetchPriority="high"
-          />
-        </div>
-        <div className="landing-profile-copy">
-        <h1>Ashutosh Srivastava</h1>
-        <p className="landing-subtitle">A curious mind, thinking in products</p>
-        </div>
+          <div
+            className="landing-portrait"
+            role="img"
+            aria-label="Portrait of Ashutosh Srivastava"
+          >
+            <img
+              className="landing-portrait-light"
+              src="/images/ashutosh-diptych-light.webp"
+              width="180"
+              height="180"
+              alt=""
+              fetchPriority="high"
+            />
+            <img
+              className="landing-portrait-dark"
+              src="/images/ashutosh-diptych-dark.webp"
+              width="180"
+              height="180"
+              alt=""
+              fetchPriority="high"
+            />
+          </div>
+          <div className="landing-profile-copy">
+            <h1>Ashutosh Srivastava</h1>
+            <p className="landing-subtitle">Product engineer</p>
+          </div>
         </header>
         <div className="landing-intro">
-          <p>I’m <strong>Ashutosh</strong>, a VIT-AP graduate interested in products, people, and the thinking that connects them. I like asking what someone actually needs and how a small idea can become something useful.</p>
-          <p>I’m a Product Engineer at <Link to="/work#flurn-engineer">Flurn</Link>, where I previously worked on tools for teachers and content teams. At <Link to="/work#hugsy-work">Hugsy</Link>, I worked on onboarding and growth for a couples app.</p>
-          <p>Explore my <Link to="/projects">projects</Link> and <Link to="/work#certifications">certifications</Link>. You can also read my <a href="/files/AshutoshSrivastavaResume.pdf" target="_blank" rel="noreferrer">résumé</a> or <Link to="/contact">get in touch</Link>.</p>
+          <p>I’m a VIT-AP graduate who likes figuring out where people get stuck and building something to make that part easier.</p>
+          <p>I’m a product engineer at <Link to="/work#flurn-engineer">Flurn</Link>, where I’ve built tools for teachers and content teams. At <Link to="/work#hugsy-work">Hugsy</Link>, I worked on onboarding and growth for a couples app.</p>
+          <p>I keep a record of my <Link to="/projects">projects</Link> and <Link to="/work#certifications">certifications</Link>. My <a href="/files/AshutoshSrivastavaResume.pdf" target="_blank" rel="noreferrer">résumé</a> has more about my work.</p>
+          <p>If you’re working on something you’d like to talk through, I’d love to hear about it. Feel free to <Link to="/contact">get in touch</Link>.</p>
         </div>
       </div>}
       <Outlet />

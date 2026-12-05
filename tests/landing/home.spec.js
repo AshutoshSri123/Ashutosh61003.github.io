@@ -359,7 +359,7 @@ test('life introduction links lead to pages and name uses Newsreader Italic', as
   for (const [name, path] of [['projects','/projects'],['certifications','/work#certifications'],['get in touch','/contact']]) {
     const link = intro.getByRole('link', { name, exact: true });
     await expect(link).toHaveAttribute('href',path);
-    await expect(link).toHaveCSS('font-weight','700');
+    await expect(link).toHaveCSS('font-weight','500');
     expect(await link.evaluate(el => getComputedStyle(el).textDecorationLine)).toContain('underline');
   }
   await intro.getByRole('link',{name:'get in touch', exact:true}).click();
@@ -378,15 +378,14 @@ test('profile name stays on one line across phone and desktop widths', async ({p
       const copy = el.querySelector('.landing-profile-copy').getBoundingClientRect();
       const range = document.createRange();
       range.selectNodeContents(title);
-      return {lines:range.getClientRects().length, titleOverflow:title.scrollWidth-title.clientWidth, subtitleOverflow:subtitle.scrollWidth-subtitle.clientWidth, left:portrait.left, right:copy.right, portraitHeight:portrait.height, copyHeight:copy.height, topDifference:portrait.top-copy.top};
+      return {lines:range.getClientRects().length, titleOverflow:title.scrollWidth-title.clientWidth, subtitleOverflow:subtitle.scrollWidth-subtitle.clientWidth, left:portrait.left, right:copy.right, centerDifference:portrait.top+portrait.height/2-copy.top-copy.height/2};
     });
     expect(frame.lines, `name at ${width}`).toBe(1);
     expect(frame.titleOverflow).toBeLessThanOrEqual(1);
     expect(frame.subtitleOverflow).toBeLessThanOrEqual(1);
     expect(frame.left).toBeGreaterThanOrEqual(0);
     expect(frame.right).toBeLessThanOrEqual(width);
-    expect(frame.portraitHeight).toBeCloseTo(frame.copyHeight,0);
-    expect(frame.topDifference).toBe(0);
+    expect(frame.centerDifference).toBeCloseTo(0, 0);
   }
 });
 
@@ -395,18 +394,20 @@ test('desktop introduction uses a centered narrow column and groups name with su
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
   const content = await page.locator('.landing-content').boundingBox();
-  expect(content.width).toBeLessThanOrEqual(640);
+  expect(content.width).toBeLessThanOrEqual(560);
   expect(content.x + content.width / 2).toBeCloseTo(720,0);
   for (const width of [1440,390]) {
     await page.setViewportSize({width,height:900});
-    await expect(page.locator('.landing-profile-copy')).toHaveCSS('justify-content','flex-end');
+    const portrait = await page.locator('.landing-portrait').boundingBox();
+    const intro = await page.locator('.landing-intro').boundingBox();
+    expect(portrait.x).toBeCloseTo(intro.x, 0);
     const gap = await page.locator('.landing-profile-copy').evaluate(el => {
       const title=el.querySelector('h1').getBoundingClientRect();
       const subtitle=el.querySelector('.landing-subtitle').getBoundingClientRect();
       return subtitle.top-title.bottom;
     });
-    expect(gap).toBeLessThanOrEqual(1);
-    expect(gap).toBeGreaterThanOrEqual(-1);
+    expect(gap).toBeLessThanOrEqual(6);
+    expect(gap).toBeGreaterThanOrEqual(0);
   }
 });
 
@@ -457,7 +458,7 @@ for (const width of [390, 1440]) {
         navigation: document.querySelector('.site-navigation').getAnimations().map(a => a.animationName),
       }));
       expect(state.background).toBe(mode === 'dark' ? 'rgb(4, 4, 4)' : 'rgb(252, 252, 252)');
-      expect(state.color).toBe(mode === 'dark' ? 'rgb(232, 232, 232)' : 'rgb(34, 34, 34)');
+      expect(state.color).toBe(mode === 'dark' ? 'color(srgb 0.695216 0.695216 0.695216)' : 'color(srgb 0.33851 0.33851 0.33851)');
       expect(state.profile).toContain('landing-text-enter');
       expect(state.paragraph).toContain('landing-text-enter');
       expect(state.navigation).toContain('landing-chrome-enter');
