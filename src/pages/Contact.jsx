@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Check, Loader2, SendHorizontal } from "lucide-react";
 
 const email = "ashu.61003@gmail.com";
+const subject = "Portfolio website inquiry";
 const contacts = [
   { label: "Email", logo: "gmail", href: `mailto:${email}` },
   { label: "LinkedIn", logo: "linkedin", href: "https://www.linkedin.com/in/ashutosh-srivastava-892433226/" },
@@ -13,6 +14,7 @@ const contacts = [
 export default function Contact() {
   const [status, setStatus] = useState("idle");
   const [draft, setDraft] = useState("");
+  const [emailDraft, setEmailDraft] = useState("");
   const hasMessage = draft.trim().length > 0;
   const sending = status === "sending";
   const sent = status === "sent";
@@ -31,14 +33,19 @@ export default function Contact() {
       return;
     }
     setStatus("sending");
+    setEmailDraft(`mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${message}\n\nFrom: ${name} <${replyTo}>`)}`);
 
     try {
       const response = await fetch(`https://formsubmit.co/ajax/${email}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ name, email: replyTo, message, _subject: "Portfolio website inquiry" }),
+        body: JSON.stringify({ name, email: replyTo, message, _subject: subject }),
       });
       const result = await response.json();
+      if (String(result.success) === "false" && /needs activation/i.test(result.message)) {
+        setStatus("activation");
+        return;
+      }
       if (!response.ok || String(result.success) !== "true") throw new Error("Unable to send message");
       form.reset();
       setDraft("");
@@ -71,7 +78,9 @@ export default function Contact() {
         <p role="status">
           {status === "empty" && "Enter your name, email address, and message."}
           {status === "sent" && "Message sent."}
-          {status === "error" && "I couldn’t receive your message. Please try again or email me directly."}
+          {status === "activation" && "This contact form is awaiting email activation. "}
+          {status === "error" && "The contact form couldn’t send your message. "}
+          {(status === "activation" || status === "error") && <a href={emailDraft}>Open your message in email</a>}
         </p>
       </form>
       <ul className="contact-links" aria-label="Contact links">

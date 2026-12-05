@@ -175,6 +175,25 @@ test("the public contact form submits without an account", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Send message" })).toBeEnabled();
 });
 
+test("an inactive mail relay offers a prefilled email and keeps the draft", async ({ page }) => {
+  await page.route("https://formsubmit.co/ajax/*", route => route.fulfill({
+    json: { success: "false", message: "This form needs Activation." },
+  }));
+  await page.goto("/contact/");
+  await page.getByLabel("Your name").fill("Portfolio Visitor");
+  await page.getByLabel("Email address").fill("visitor@example.com");
+  const message = page.getByLabel("Message", { exact: true });
+  await message.fill("Can we talk? Thanks!");
+  await page.getByRole("button", { name: "Send message" }).click();
+  const status = page.getByRole("status");
+  await expect(status).toContainText("awaiting email activation");
+  const href = await status.getByRole("link", { name: "Open your message in email" }).getAttribute("href");
+  const draft = new URL(href);
+  expect(draft.pathname).toBe("ashu.61003@gmail.com");
+  expect(draft.searchParams.get("body")).toContain("Can we talk? Thanks!");
+  await expect(message).toHaveValue("Can we talk? Thanks!");
+});
+
 test("retired portfolio bookmarks land at their top-level destinations", async ({ page }) => {
   for (const [before, after] of [
     ["/portfolio", "/"], ["/portfolio/work#hugsy-work", "/work#hugsy-work"],
