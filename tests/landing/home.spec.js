@@ -98,7 +98,7 @@ test("the desktop navbar opens the five portfolio pages under the main domain", 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await page.getByRole("button", { name: "Switch to dark mode" }).click();
-  const dock = page.getByRole("navigation", { name: "Desktop navigation" });
+  const dock = page.getByRole("navigation", { name: "Main navigation" });
   await expect(dock.getByRole("link")).toHaveText(["Home", "Work", "Projects", "Timeline", "Contact"]);
   for (const [label, path, title] of [
     ["Work", "/work", "Experience"], ["Projects", "/projects", "Projects"],
@@ -180,26 +180,7 @@ test("retired personal pages return to the minimal homepage", async ({
   }
 });
 
-test("mobile intro and page menu fit and support closing and navigation", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await expect(page.locator(".landing-intro")).toBeVisible();
-  const portrait = await page.locator(".landing-portrait").boundingBox();
-  const intro = await page.locator(".landing-intro").boundingBox();
-  const dock = await page.locator(".mobile-dock").boundingBox();
-  expect(portrait.y).toBeLessThan(160);
-  expect(intro.y + intro.height).toBeLessThan(dock.y);
-  await page.getByRole("button", { name: "Open page menu" }).click();
-  await expect(page.getByRole("navigation", { name: "All pages" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Close page menu", exact: true }).last()).toHaveAttribute("aria-expanded", "true");
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Open page menu" })).toBeFocused();
-  await page.getByRole("button", { name: "Open page menu" }).click();
-  await page.getByRole("navigation", { name: "All pages" }).getByRole("link", { name: "Projects", exact: true }).click();
-  await expect(page).toHaveURL(/\/projects$/);
-});
-
-test("mobile header clock ticks and the full-width menu wraps the toggle", async ({ page }) => {
+test("mobile clock ticks and the overview fits above the labeled dock", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
   const clock = page.locator(".landing-clock");
@@ -208,184 +189,8 @@ test("mobile header clock ticks and the full-width menu wraps the toggle", async
   await expect(clock).not.toHaveText(initial);
   await expect(page.locator(".landing-date")).toHaveText(/\d{1,2}(st|nd|rd|th) [A-Z][a-z]+ \d{4}/);
   const intro = await page.locator(".landing-intro").boundingBox();
-  const dock = await page.locator(".mobile-dock").boundingBox();
+  const dock = await page.getByRole("navigation").boundingBox();
   expect(intro.y + intro.height).toBeLessThan(dock.y);
-  await page.getByRole("button", { name: "Open page menu" }).click();
-  await expect.poll(async () => Math.round((await page.locator(".mobile-menu").boundingBox()).width)).toBe(335);
-  await expect(page.locator(".mobile-menu-surface path")).toBeVisible();
-});
-
-test("the mobile dock exposes exactly the five portfolio destinations", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const dock = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(dock.getByRole("link")).toHaveText(["Home", "Work", "Projects", "Timeline", "Contact"]);
-  await dock.getByRole("link", { name: "Projects", exact: true }).click();
-  await expect(page).toHaveURL(/\/projects$/);
-  await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
-  await expect(page.locator(".landing-date")).toBeVisible();
-});
-test("holding the dock reveals labels, and holding and sliding the plus selects a page", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const dock = page.locator(".mobile-dock");
-  const home = await dock.getByRole("link", { name: "Home", exact: true }).boundingBox();
-  await page.mouse.move(home.x + home.width / 2, home.y + home.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(700);
-  await expect(page.locator(".mobile-navigation")).not.toHaveClass(/is-pressed/);
-  await expect(page.locator(".mobile-navigation")).toHaveClass(/is-pressed/);
-  await expect(dock.locator(".dock-label").first()).toHaveCSS("opacity", "1");
-  await page.mouse.up();
-  await expect(page.locator(".mobile-navigation")).not.toHaveClass(/is-pressed/);
-  const plus = await page.getByRole("button", { name: "Open page menu" }).boundingBox();
-  await page.mouse.move(plus.x + plus.width / 2, plus.y + plus.height / 2);
-  await page.mouse.down();
-  await expect(page.locator(".mobile-navigation")).toHaveClass(/is-expanded/);
-  await page.mouse.move(plus.x + plus.width / 2, plus.y + plus.height / 2 - 16, { steps: 5 });
-  await expect(page.locator(".gesture-selected")).toHaveText("Home");
-  await page.mouse.move(plus.x + plus.width / 2 + 16, plus.y + plus.height / 2 - 16);
-  await expect(page.locator(".gesture-selected")).toHaveText("Work");
-  await page.mouse.up();
-  await expect(page).toHaveURL(/\/work$/);
-  await expect(page.locator(".mobile-navigation")).not.toHaveClass(/is-expanded/);
-});
-
-test("press immediately grows the circle and steers within all grid boundaries", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const toggle = page.locator(".mobile-menu-toggle");
-  const plus = await toggle.boundingBox();
-  let x = plus.x + plus.width / 2, y = plus.y + plus.height / 2;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  // Pointer down activates steering without advancing a hold timer.
-  await expect(page.locator(".mobile-navigation")).toHaveClass(/is-steering/);
-  await expect(toggle).toHaveCSS("transform", "matrix(1.4, 0, 0, 1.4, 0, 0)");
-  await expect(toggle.locator("svg")).toHaveCSS("opacity", "0");
-
-  const move = async (dx, dy, label) => {
-    x += dx; y += dy;
-    await page.mouse.move(x, y);
-    await expect(page.locator(".gesture-selected")).toHaveText(label);
-  };
-  await move(-32, 0, "Home");
-  await move(16, 0, "Work");
-  await move(32, 0, "Timeline");
-  await move(32, 0, "Timeline");
-  await move(-16, 0, "Projects");
-  await move(0, 16, "Contact");
-  await move(16, 0, "Contact"); // The last row has one cell.
-  await move(0, 16, "Contact");
-  await move(0, -16, "Home");
-  await move(16, 16, "Contact"); // Diagonal movement follows both axes.
-  await page.mouse.up();
-  await expect(page).toHaveURL(/\/contact$/);
-  await expect(toggle.locator("svg")).toHaveCSS("opacity", "1");
-  await expect(page.locator(".mobile-navigation")).not.toHaveClass(/is-steering/);
-});
-
-test("releasing without steering and cancellation restore the held button", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const toggle = page.locator(".mobile-menu-toggle");
-  const box = await toggle.boundingBox();
-  await page.mouse.move(box.x + 29, box.y + 29);
-  await page.mouse.down();
-  await expect(page.locator(".mobile-navigation")).toHaveClass(/is-steering/);
-  await page.mouse.up();
-  await expect(page).toHaveURL("http://127.0.0.1:5177/");
-  await expect(toggle.locator("svg")).toHaveCSS("opacity", "1");
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await page.mouse.down();
-  await expect(page.locator(".mobile-navigation")).toHaveClass(/is-steering/);
-  await toggle.dispatchEvent("pointercancel", { pointerId: 1 });
-  await page.mouse.up();
-  await expect(page.locator(".mobile-navigation")).not.toHaveClass(/is-steering/);
-  await expect(toggle.locator("svg")).toHaveCSS("opacity", "1");
-  await expect(page).toHaveURL("http://127.0.0.1:5177/");
-});
-test("quick dock taps never leave delayed expansion and repeated menu closing clears its surface", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const intro = page.locator(".landing-intro");
-  await expect(intro).not.toContainText("🌱");
-  await expect(intro).toHaveCSS("font-weight", "400");
-  await expect(intro.locator("strong")).toHaveText("Ashutosh");
-  const home = await page.locator(".mobile-dock a").first().boundingBox();
-  await page.mouse.move(home.x + 20, home.y + 20);
-  await page.mouse.down();
-  await page.waitForTimeout(100);
-  await page.mouse.up();
-  await page.waitForTimeout(1100);
-  await expect(page.locator(".mobile-navigation")).not.toHaveClass(/is-pressed/);
-  for (let i = 0; i < 4; i++) {
-    await page.getByRole("button", { name: "Open page menu" }).click();
-    await page.getByRole("button", { name: "Close page menu", exact: true }).last().click();
-  }
-  await page.getByRole("button", { name: "Switch to dark mode" }).click();
-  await expect(page.locator(".mobile-menu")).toHaveCSS("visibility", "hidden");
-  await expect(page.locator(".mobile-menu")).toHaveCSS("opacity", "0");
-  await expect(page.locator(".mobile-dock")).toHaveCSS("height", "58px");
-  await expect(page.locator(".dock-label").first()).toHaveCSS("opacity", "0");
-});
-
-for (const theme of ["light", "dark"]) {
-  test(`steering highlight is brighter in ${theme} mode`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
-    if (theme === "dark") await page.getByRole("button", { name: "Switch to dark mode" }).click();
-    const toggle = page.locator(".mobile-menu-toggle");
-    const box = await toggle.boundingBox();
-    await page.mouse.move(box.x + 29, box.y + 29);
-    await page.mouse.down();
-    await expect(page.locator(".mobile-navigation")).toHaveClass(/is-steering/);
-    await expect.poll(() => page.evaluate(() => {
-      const context = document.createElement("canvas").getContext("2d");
-      const brightness = (selector) => {
-        context.fillStyle = getComputedStyle(document.querySelector(selector)).backgroundColor;
-        context.fillRect(0, 0, 1, 1);
-        return context.getImageData(0, 0, 1, 1).data[0];
-      };
-      return brightness(".gesture-selected > span") - brightness(".mobile-menu-grid a:not(.gesture-selected) > span");
-    })).toBeGreaterThan(10);
-    await page.mouse.up();
-  });
-}
-
-test("navigation pulses for touch, hold, each new selection and release", async ({ page }) => {
-  await page.addInitScript(() => {
-    window.hapticCalls = [];
-    Object.defineProperty(navigator, "vibrate", { configurable: true, value: (pattern) => {
-      window.hapticCalls.push(pattern);
-      return true;
-    } });
-  });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const toggle = page.locator(".mobile-menu-toggle");
-  const box = await toggle.boundingBox();
-  const x = box.x + 29, y = box.y + 29;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-
-  await expect(page.locator(".mobile-navigation")).toHaveClass(/is-steering/);
-  expect(await page.evaluate(() => window.hapticCalls)).toEqual([[14, 24, 20], [8, 20, 12]]);
-  await page.mouse.move(x + 16, y);
-  await expect(page.locator(".gesture-selected")).toHaveText("Work");
-  await page.mouse.move(x + 32, y);
-  await expect(page.locator(".gesture-selected")).toHaveText("Projects");
-  await page.mouse.move(x + 32, y - 16); // Clamped edge does not pulse.
-  expect(await page.evaluate(() => window.hapticCalls)).toEqual([[14, 24, 20], [8, 20, 12], 10, 10]);
-  await page.mouse.move(x + 16, y - 16);
-  await expect(page.locator(".gesture-selected")).toHaveText("Work");
-  await page.mouse.move(x, y - 16);
-  await expect(page.locator(".gesture-selected")).toHaveText("Home");
-  await page.mouse.up();
-  expect(await page.evaluate(() => window.hapticCalls.at(-1))).toBe(12);
-  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Home", exact: true }).click();
-  expect(await page.evaluate(() => window.hapticCalls.at(-1))).toBe(8);
 });
 
 for (const mode of ["missing", "throws"]) {
@@ -395,11 +200,24 @@ for (const mode of ["missing", "throws"]) {
     }, mode);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    await page.getByRole("button", { name: "Open page menu" }).click();
-    await page.getByRole("navigation", { name: "All pages" }).getByRole("link", { name: "Projects", exact: true }).click();
+    await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Projects", exact: true }).click();
     await expect(page).toHaveURL(/\/projects$/);
   });
 }
+
+test("Work displays the original Flurn and Hugsy images", async ({ page }) => {
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/work");
+    for (const [id, file] of [["flurn-work", "flurn.jpeg"], ["hugsy-work", "hugsy.jpg"]]) {
+      const logo = page.locator(`#${id} img`);
+      await expect(logo).toBeVisible();
+      await expect(logo).toHaveAttribute("src", `/images/${file}`);
+      await expect(logo).toHaveJSProperty("complete", true);
+      expect(await logo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    }
+  }
+});
 
 for (const [width, height] of [[390, 844], [320, 568], [1440, 900]]) {
   test(`timeline scrolls around a central focus at ${width}×${height}`, async ({ page }) => {
@@ -431,8 +249,7 @@ for (const [width, height] of [[390, 844], [320, 568], [1440, 900]]) {
 test("Timeline replaces Photos and the old personal photo route redirects", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Open page menu" }).click();
-  const menu = page.getByRole("navigation", { name: "All pages" });
+  const menu = page.getByRole("navigation", { name: "Main navigation" });
   await expect(menu.getByRole("link", { name: "Photos", exact: true })).toHaveCount(0);
   await expect(menu.getByRole("link")).toHaveCount(5);
   await menu.getByRole("link", { name: "Timeline", exact: true }).click();
@@ -508,7 +325,6 @@ test('life introduction links lead to pages and name uses Newsreader Italic', as
   expect(await page.evaluate(() => document.fonts.check('italic 40px Newsreader'))).toBe(true);
   const intro = page.locator('.landing-intro');
   await expect(intro).toContainText('VIT-AP graduate');
-  await expect(intro).toContainText('press the round button to steer immediately');
   for (const [name, path] of [['timeline','/timeline'],['projects','/projects'],['certifications','/work#certifications'],['get in touch','/contact']]) {
     const link = intro.getByRole('link', { name, exact: true });
     await expect(link).toHaveAttribute('href',path);
@@ -518,18 +334,6 @@ test('life introduction links lead to pages and name uses Newsreader Italic', as
   await intro.getByRole('link',{name:'get in touch', exact:true}).click();
   await expect(page).toHaveURL(/\/contact$/);
 });
-
-for (const width of [390]) {
-  test(`inline plus opens full navbar at width ${width}`, async ({page}) => {
-    await page.setViewportSize({width,height:900});
-    await page.goto('/');
-    await expect(page.locator('.mobile-navigation')).toBeVisible();
-    await page.getByRole('button',{name:'Expand all pages'}).click();
-    await expect(page.getByRole('navigation',{name:'All pages'})).toBeVisible();
-    await page.getByRole('navigation',{name:'All pages'}).getByRole('link',{name:'Timeline',exact:true}).click();
-    await expect(page).toHaveURL(/\/timeline$/);
-  });
-}
 
 test('profile name stays on one line across phone and desktop widths', async ({page}) => {
   await page.goto('/');
@@ -575,22 +379,29 @@ test('desktop introduction uses a centered narrow column and groups name with su
   }
 });
 
-for (const width of [601, 844, 1440]) {
-  test(`desktop shows all labeled destinations in one row at ${width}px`, async ({ page }) => {
+for (const width of [280, 320, 390, 601, 844, 1440]) {
+  test(`the dock shows all five labels in one row at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    const nav = page.getByRole('navigation', { name: 'Desktop navigation' });
+    const nav = page.getByRole('navigation', { name: 'Main navigation' });
     await expect(nav).toBeVisible();
-    await expect(nav.getByRole('link')).toHaveCount(5);
-    await expect(page.locator('.mobile-menu-toggle')).toBeHidden();
+    await expect(page.getByRole('navigation')).toHaveCount(1);
+    await expect(nav.getByRole('link')).toHaveText(['Home', 'Work', 'Projects', 'Timeline', 'Contact']);
+    await expect(page.getByRole('button')).toHaveCount(1);
     const boxes = await nav.getByRole('link').evaluateAll(links => links.map(link => {
       const box = link.getBoundingClientRect();
-      const label = link.querySelector('span').getBoundingClientRect();
+      const labelElement = link.querySelector('span');
+      const label = labelElement.getBoundingClientRect();
       const icon = link.querySelector('svg').getBoundingClientRect();
-      return { y: box.y, right: box.right, below: label.top >= icon.bottom, text: link.textContent };
+      return {
+        y: box.y,
+        fits: label.left >= box.left && label.right <= box.right && box.right <= innerWidth,
+        visible: label.height > 0 && getComputedStyle(labelElement).opacity === "1",
+        below: label.top >= icon.bottom,
+      };
     }));
     expect(new Set(boxes.map(box => box.y)).size).toBe(1);
-    expect(boxes.every(box => box.below && box.text && box.right <= width)).toBe(true);
+    expect(boxes.every(box => box.below && box.visible && box.fits)).toBe(true);
     await nav.getByRole('link', { name: 'Timeline', exact: true }).click();
     await expect(page).toHaveURL(/\/timeline$/);
     await expect(nav).toBeVisible();
@@ -612,7 +423,7 @@ for (const width of [390, 1440]) {
         color: getComputedStyle(document.querySelector('.landing-intro p')).color,
         profile: document.querySelector('.landing-profile').getAnimations().map(a => a.animationName),
         paragraph: document.querySelector('.landing-intro p').getAnimations().map(a => a.animationName),
-        navigation: document.querySelector(innerWidth > 600 ? '.desktop-navigation' : '.mobile-navigation').getAnimations().map(a => a.animationName),
+        navigation: document.querySelector('.site-navigation').getAnimations().map(a => a.animationName),
       }));
       expect(state.background).toBe(mode === 'dark' ? 'rgb(4, 4, 4)' : 'rgb(252, 252, 252)');
       expect(state.color).toBe(mode === 'dark' ? 'rgb(232, 232, 232)' : 'rgb(34, 34, 34)');
@@ -655,7 +466,7 @@ for (const [path, leadSelector, bodySelector] of [
 
     for (const theme of ["dark", "light"]) {
       await page.getByRole("button", { name: `Switch to ${theme} mode` }).click();
-      const animationState = await page.evaluate(([heading, content]) => [heading, content, ".mobile-navigation"].map(selector => {
+      const animationState = await page.evaluate(([heading, content]) => [heading, content, ".site-navigation"].map(selector => {
         const element = document.querySelector(selector);
         return {
           running: element.getAnimations().map(animation => animation.animationName),

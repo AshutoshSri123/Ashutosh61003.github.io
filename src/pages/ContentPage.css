@@ -105,6 +105,17 @@ html.reading-mode body {
   gap: 2.25rem;
 }
 
+.portfolio-role-heading {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.portfolio-role-heading img {
+  flex: none;
+  border-radius: .625rem;
+}
+
 .portfolio-role + .portfolio-role {
   border-top: 1px solid var(--portfolio-border);
   padding-top: 2rem;
@@ -118,6 +129,10 @@ html.reading-mode body {
 
 .portfolio-role p {
   margin: .4rem 0 .8rem;
+}
+
+.portfolio-role-heading .portfolio-meta {
+  margin: .2rem 0 .3rem;
 }
 
 .portfolio-role > ul,

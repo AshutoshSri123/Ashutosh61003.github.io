@@ -5,6 +5,7 @@ import { certifications } from "./portfolio-credentials";
 const roles = [
   {
     company: "Flurn",
+    image: "/images/flurn.jpeg",
     id: "flurn-work",
     location: "Bangalore",
     summary: "Led product work across five EdTech products, including Content Studio CMS, AI Quiz Validator, TeachAI Assistant, TeacherHub, and ProgramFlow Manager.",
@@ -17,6 +18,7 @@ const roles = [
   },
   {
     company: "Hugsy",
+    image: "/images/hugsy.jpg",
     id: "hugsy-work",
     location: "Remote",
     summary: "Worked on onboarding, engagement, and launch for an early-stage couples app across mobile and web.",
@@ -31,10 +33,15 @@ const roles = [
 export default function Work() {
   return (
     <div className="portfolio-stack work-page">
-      {roles.map(({ company, id, location, summary, contributions }) => (
+      {roles.map(({ company, image, id, location, summary, contributions }) => (
         <article className="portfolio-role" id={id} key={id}>
-          <h2>{company}</h2>
-          <p className="portfolio-meta">Product Management Intern · {location} · <time>2026</time></p>
+          <header className="portfolio-role-heading">
+            <img src={image} width="48" height="48" alt="" />
+            <div>
+              <h2>{company}</h2>
+              <p className="portfolio-meta">Product Management Intern · {location} · <time>2026</time></p>
+            </div>
+          </header>
           <p>{summary}</p>
           <ul>
             {contributions.map((contribution) => <li key={contribution}>{contribution}</li>)}
