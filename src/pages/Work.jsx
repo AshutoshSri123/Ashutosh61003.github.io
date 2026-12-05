@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import { certifications } from "./portfolio-credentials";
@@ -53,6 +53,7 @@ const companies = [
 ];
 
 export default function Work() {
+  const [expandedRoles, setExpandedRoles] = useState({});
   return (
     <div className="portfolio-stack work-page">
       <div className="experience-list">
@@ -64,24 +65,34 @@ export default function Work() {
               <ol className={company.roles.length > 1 ? "experience-roles experience-progression" : "experience-roles"} role="list">
                 {company.roles.map(({ id, role, location, period, summary, contributions }) => (
                   <li key={id}>
-                    <details className="portfolio-role" id={id}>
-                      <summary className="portfolio-role-heading">
+                    <div className="portfolio-role" id={id}>
+                      <button
+                        type="button"
+                        className="portfolio-role-heading"
+                        aria-expanded={Boolean(expandedRoles[id])}
+                        aria-controls={`${id}-details`}
+                        onClick={() => setExpandedRoles(current => ({ ...current, [id]: !current[id] }))}
+                      >
                         <span className="experience-heading-copy">
                           <strong>{role}</strong>
                           <span className="portfolio-meta">{location} · {period}</span>
                         </span>
                         <ChevronDown className="experience-chevron" size={18} aria-hidden="true" />
-                      </summary>
-                      <div className="experience-body">
-                        <p>{summary}</p>
-                        {contributions && (
-                          <ul>
-                            {contributions.map(contribution => <li key={contribution}>{contribution}</li>)}
-                          </ul>
-                        )}
-                        {id === "flurn-work" && <Link to="/projects#flurn-projects">Flurn case studies</Link>}
+                      </button>
+                      <div className="experience-reveal" id={`${id}-details`} inert={expandedRoles[id] ? undefined : ""}>
+                        <div className="experience-clip">
+                          <div className="experience-body">
+                            <p>{summary}</p>
+                            {contributions && (
+                              <ul>
+                                {contributions.map(contribution => <li key={contribution}>{contribution}</li>)}
+                              </ul>
+                            )}
+                            {id === "flurn-work" && <Link to="/projects#flurn-projects">Flurn case studies</Link>}
+                          </div>
+                        </div>
                       </div>
-                    </details>
+                    </div>
                   </li>
                 ))}
               </ol>

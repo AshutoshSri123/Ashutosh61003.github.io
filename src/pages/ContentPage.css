@@ -131,11 +131,13 @@ html.reading-mode body {
   align-items: start;
   justify-content: space-between;
   gap: .5rem;
-  list-style: none;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
   cursor: pointer;
 }
-
-.portfolio-role-heading::-webkit-details-marker { display: none; }
 
 .experience-heading-copy {
   display: grid;
@@ -146,9 +148,34 @@ html.reading-mode body {
 .experience-chevron {
   flex: none;
   color: var(--portfolio-muted);
+  transition: rotate 280ms ease;
 }
 
-.portfolio-role[open] .experience-chevron { rotate: 180deg; }
+.portfolio-role-heading[aria-expanded="true"] .experience-chevron { rotate: 180deg; }
+
+.experience-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 280ms ease, opacity 220ms ease, visibility 0s 280ms;
+}
+
+.portfolio-role-heading[aria-expanded="true"] + .experience-reveal {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.experience-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-chevron, .experience-reveal { transition: none; }
+}
 
 .experience-body {
   margin-top: .8rem;

@@ -142,7 +142,7 @@ test("projects and certifications are available directly on a narrow mobile scre
   ]);
   await expect(page.getByRole("link", { name: "Azure AI Fundamentals (AI-900)" })).toHaveAttribute("href", /^https:\/\/drive\.google\.com/);
   await page.goto("/work#hugsy-work");
-  await expect(page.locator("#hugsy-work summary")).toBeInViewport();
+  await expect(page.locator("#hugsy-work button")).toBeInViewport();
 });
 
 test("the public contact form submits without an account", async ({ page }) => {
@@ -273,13 +273,13 @@ test("Work shows role summaries and expands the original experience details", as
     await page.goto("/work");
     const flurn = page.getByRole("region", { name: "Flurn", exact: true });
     await expect(flurn).toHaveCount(1);
-    await expect(flurn.locator("details")).toHaveCount(2);
-    await expect(flurn.locator("#flurn-engineer summary")).toContainText("Product Engineer");
-    await expect(page.locator("#flurn-engineer summary")).toContainText("Aug 2026 – Present");
+    await expect(flurn.getByRole("button")).toHaveCount(2);
+    await expect(flurn.locator("#flurn-engineer button")).toContainText("Product Engineer");
+    await expect(page.locator("#flurn-engineer button")).toContainText("Aug 2026 – Present");
     const internship = page.locator("#flurn-work");
-    await expect(internship.locator("summary")).toContainText("4 months");
+    await expect(internship.getByRole("button")).toContainText("4 months");
     await expect(internship.locator(".experience-body")).toBeHidden();
-    await internship.locator("summary").click();
+    await internship.getByRole("button").click();
     await expect(internship.getByText(/Coordinated three major releases/)).toBeVisible();
     for (const [company, file] of [["Flurn", "flurn.jpeg"], ["Hugsy", "hugsy.jpg"]]) {
       const logo = page.getByRole("region", { name: company, exact: true }).locator("img");
