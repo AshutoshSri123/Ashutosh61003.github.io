@@ -271,7 +271,7 @@ html.reading-mode body {
 }
 
 .message-send[data-status="sent"] {
-  animation: message-confirm 480ms cubic-bezier(.2, .75, .3, 1) both;
+  animation: message-confirm 1.35s ease-in-out both;
 }
 
 @keyframes message-spin {
@@ -279,13 +279,23 @@ html.reading-mode body {
 }
 
 @keyframes message-confirm {
-  0% { transform: scale(.72); box-shadow: 0 0 0 0 var(--landing-text); }
-  50% { transform: scale(1.12); }
-  100% { transform: scale(1); box-shadow: 0 0 0 12px transparent; }
+  0%, 60% { background-color: #167447; color: white; }
+  100% { background-color: var(--landing-text); color: var(--landing-bg); }
+}
+
+.message-send[data-status="sent"] svg {
+  stroke-dasharray: 24;
+  animation: message-tick 380ms ease-out both;
+}
+
+@keyframes message-tick {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .message-send[data-status="sending"] svg,
+  .message-send[data-status="sent"] svg,
   .message-send[data-status="sent"] { animation: none; }
 }
 
