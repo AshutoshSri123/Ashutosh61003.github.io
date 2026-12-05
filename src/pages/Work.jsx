@@ -1,4 +1,5 @@
 import React from "react";
+import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import { certifications } from "./portfolio-credentials";
 
@@ -6,7 +7,18 @@ const roles = [
   {
     company: "Flurn",
     image: "/images/flurn.jpeg",
+    id: "flurn-engineer",
+    role: "Product Engineer",
+    location: "Bangalore",
+    period: "Aug 2026 – Present",
+    summary: "I joined Flurn as a Product Engineer in August 2026 after completing a four-month product management internship.",
+  },
+  {
+    company: "Flurn",
+    image: "/images/flurn.jpeg",
     id: "flurn-work",
+    role: "Product Management Intern",
+    period: "2026 · 4 months",
     location: "Bangalore",
     summary: "Led product work across five EdTech products, including Content Studio CMS, AI Quiz Validator, TeachAI Assistant, TeacherHub, and ProgramFlow Manager.",
     contributions: [
@@ -20,6 +32,8 @@ const roles = [
     company: "Hugsy",
     image: "/images/hugsy.jpg",
     id: "hugsy-work",
+    role: "Product Management Intern",
+    period: "2026",
     location: "Remote",
     summary: "Worked on onboarding, engagement, and launch for an early-stage couples app across mobile and web.",
     contributions: [
@@ -33,22 +47,30 @@ const roles = [
 export default function Work() {
   return (
     <div className="portfolio-stack work-page">
-      {roles.map(({ company, image, id, location, summary, contributions }) => (
-        <article className="portfolio-role" id={id} key={id}>
-          <header className="portfolio-role-heading">
-            <img src={image} width="48" height="48" alt="" />
-            <div>
-              <h2>{company}</h2>
-              <p className="portfolio-meta">Product Management Intern · {location} · <time>2026</time></p>
+      <div className="experience-list">
+        {roles.map(({ company, image, id, role, location, period, summary, contributions }) => (
+          <details className="portfolio-role" id={id} key={id}>
+            <summary className="portfolio-role-heading">
+              <img src={image} width="48" height="48" alt="" />
+              <span className="experience-heading-copy">
+                <strong>{company}</strong>
+                <span>{role}</span>
+                <span className="portfolio-meta">{location} · {period}</span>
+              </span>
+              <ChevronDown className="experience-chevron" size={18} aria-hidden="true" />
+            </summary>
+            <div className="portfolio-detail-body experience-body">
+              <p>{summary}</p>
+              {contributions && (
+                <ul>
+                  {contributions.map(contribution => <li key={contribution}>{contribution}</li>)}
+                </ul>
+              )}
+              {id === "flurn-work" && <Link to="/projects#flurn-projects">Flurn case studies</Link>}
             </div>
-          </header>
-          <p>{summary}</p>
-          <ul>
-            {contributions.map((contribution) => <li key={contribution}>{contribution}</li>)}
-          </ul>
-          {company === "Flurn" && <Link to="/projects#flurn-projects">Flurn case studies</Link>}
-        </article>
-      ))}
+          </details>
+        ))}
+      </div>
       <section id="certifications" aria-labelledby="certifications-title">
         <h2 id="certifications-title">Certifications</h2>
         <ul className="portfolio-credentials portfolio-rows">

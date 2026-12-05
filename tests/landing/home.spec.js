@@ -142,7 +142,7 @@ test("projects and certifications are available directly on a narrow mobile scre
   ]);
   await expect(page.getByRole("link", { name: "Azure AI Fundamentals (AI-900)" })).toHaveAttribute("href", /^https:\/\/drive\.google\.com/);
   await page.goto("/work#hugsy-work");
-  await expect(page.getByRole("heading", { name: "Hugsy" })).toBeInViewport();
+  await expect(page.locator("#hugsy-work summary")).toBeInViewport();
 });
 
 test("the public contact form submits without an account", async ({ page }) => {
@@ -267,10 +267,17 @@ for (const mode of ["missing", "throws"]) {
   });
 }
 
-test("Work displays the original Flurn and Hugsy images", async ({ page }) => {
+test("Work shows role summaries and expands the original experience details", async ({ page }) => {
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/work");
+    await expect(page.locator("#flurn-engineer summary")).toContainText("Product Engineer");
+    await expect(page.locator("#flurn-engineer summary")).toContainText("Aug 2026 – Present");
+    const internship = page.locator("#flurn-work");
+    await expect(internship.locator("summary")).toContainText("4 months");
+    await expect(internship.locator(".experience-body")).toBeHidden();
+    await internship.locator("summary").click();
+    await expect(internship.getByText(/Coordinated three major releases/)).toBeVisible();
     for (const [id, file] of [["flurn-work", "flurn.jpeg"], ["hugsy-work", "hugsy.jpg"]]) {
       const logo = page.locator(`#${id} img`);
       await expect(logo).toBeVisible();

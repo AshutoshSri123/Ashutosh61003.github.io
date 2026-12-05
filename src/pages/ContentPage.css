@@ -77,20 +77,52 @@ html.reading-mode body {
   gap: 2.25rem;
 }
 
+.experience-list {
+  display: grid;
+  gap: .75rem;
+}
+
+.portfolio-role {
+  border: 1px solid var(--portfolio-border);
+  border-radius: .875rem;
+}
+
 .portfolio-role-heading {
   display: flex;
   align-items: center;
   gap: .75rem;
+  padding: .9rem 1rem;
+  list-style: none;
+  border-radius: inherit;
+  cursor: pointer;
 }
+
+.portfolio-role-heading::-webkit-details-marker { display: none; }
 
 .portfolio-role-heading img {
   flex: none;
   border-radius: .625rem;
 }
 
-.portfolio-role + .portfolio-role {
+.experience-heading-copy {
+  display: grid;
+  flex: 1;
+  gap: .12rem;
+  line-height: 1.4;
+}
+
+.experience-chevron {
+  flex: none;
+  color: var(--portfolio-muted);
+}
+
+.portfolio-role[open] .experience-chevron { rotate: 180deg; }
+
+.portfolio-role .experience-body {
+  margin: 0 1rem;
+  padding: .85rem 0 1rem;
+  border: 0;
   border-top: 1px solid var(--portfolio-border);
-  padding-top: 2rem;
 }
 
 .portfolio-column .portfolio-meta {
@@ -99,21 +131,11 @@ html.reading-mode body {
   font-size: .875rem;
 }
 
-.portfolio-role p {
-  margin: .4rem 0 .8rem;
-}
-
-.portfolio-role-heading .portfolio-meta {
-  margin: .2rem 0 .3rem;
-}
-
-.portfolio-role > ul,
 .portfolio-detail-body > ul:not(.portfolio-inline-links) {
   padding-left: 1.2rem;
   margin-bottom: .85rem;
 }
 
-.portfolio-role li + li,
 .portfolio-detail-body > ul:not(.portfolio-inline-links) li + li {
   margin-top: .35rem;
 }

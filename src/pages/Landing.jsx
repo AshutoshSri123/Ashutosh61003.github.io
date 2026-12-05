@@ -112,7 +112,7 @@ export default function Landing({ dark, toggleTheme }) {
         </header>
         <div className="landing-intro">
           <p>I’m <strong>Ashutosh</strong>, a VIT-AP graduate interested in products, people, and the thinking that connects them. I like asking what someone actually needs and how a small idea can become something useful.</p>
-          <p>At <Link to="/work#flurn-work">Flurn</Link>, I worked on tools for teachers and content teams. At <Link to="/work#hugsy-work">Hugsy</Link>, I worked on onboarding and growth for a couples app.</p>
+          <p>I’m a Product Engineer at <Link to="/work#flurn-engineer">Flurn</Link>, where I previously worked on tools for teachers and content teams. At <Link to="/work#hugsy-work">Hugsy</Link>, I worked on onboarding and growth for a couples app.</p>
           <p>Explore my <Link to="/projects">projects</Link> and <Link to="/work#certifications">certifications</Link>. You can also read my <a href="/files/AshutoshSrivastavaResume.pdf" target="_blank" rel="noreferrer">résumé</a> or <Link to="/contact">get in touch</Link>.</p>
         </div>
       </div>}
