@@ -13,13 +13,13 @@ const companies = [
         id: "flurn-engineer",
         role: "Product Engineer",
         location: "Bangalore",
-        period: "Aug 2026 – Present",
+        period: "Aug 2026 – Present · Full-time",
         summary: "I joined Flurn as a Product Engineer in August 2026 after completing a four-month product management internship.",
       },
       {
         id: "flurn-work",
         role: "Product Management Intern",
-        period: "2026 · 4 months",
+        period: "Apr – Jul 2026 · 4 months",
         location: "Bangalore",
         summary: "Led product work across five EdTech products, including Content Studio CMS, AI Quiz Validator, TeachAI Assistant, TeacherHub, and ProgramFlow Manager.",
         contributions: [
@@ -39,7 +39,7 @@ const companies = [
       {
         id: "hugsy-work",
         role: "Product Management Intern",
-        period: "2026",
+        period: "Feb – Mar 2026",
         location: "Remote",
         summary: "Worked on onboarding, engagement, and launch for an early-stage couples app across mobile and web.",
         contributions: [

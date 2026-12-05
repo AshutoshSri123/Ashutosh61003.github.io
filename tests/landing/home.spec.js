@@ -275,9 +275,10 @@ test("Work shows role summaries and expands the original experience details", as
     await expect(flurn).toHaveCount(1);
     await expect(flurn.getByRole("button")).toHaveCount(2);
     await expect(flurn.locator("#flurn-engineer button")).toContainText("Product Engineer");
-    await expect(page.locator("#flurn-engineer button")).toContainText("Aug 2026 – Present");
+    await expect(page.locator("#flurn-engineer button")).toContainText("Aug 2026 – Present · Full-time");
+    await expect(page.locator("#hugsy-work button")).toContainText("Feb – Mar 2026");
     const internship = page.locator("#flurn-work");
-    await expect(internship.getByRole("button")).toContainText("4 months");
+    await expect(internship.getByRole("button")).toContainText("Apr – Jul 2026 · 4 months");
     await expect(internship.locator(".experience-body")).toBeHidden();
     await internship.getByRole("button").click();
     await expect(internship.getByText(/Coordinated three major releases/)).toBeVisible();
