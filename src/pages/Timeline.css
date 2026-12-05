@@ -59,9 +59,3 @@
   .life-copy { transform: none; }
   .life-year > span { transition: none; }
 }
-
-.timeline-editor fieldset { display: grid; gap: 16px; border: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-radius: 12px; padding: 16px; min-width: 0; }
-.timeline-editor legend { font-size: 11px; padding: 0 6px; opacity: .6; }
-.timeline-editor:not(.is-editing) { top: 68px !important; bottom: auto !important; right: 24px !important; }
-.timeline-editor.is-editing { z-index: 15; }
-@media (max-width: 600px) { .timeline-editor:not(.is-editing) { top: 66px !important; } .timeline-editor:not(.is-editing) .account-muted { display: none; } }

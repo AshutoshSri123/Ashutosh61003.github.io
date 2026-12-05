@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { certifications } from "./portfolio-credentials";
 
 const roles = [
   {
@@ -38,9 +39,20 @@ export default function Work() {
           <ul>
             {contributions.map((contribution) => <li key={contribution}>{contribution}</li>)}
           </ul>
-          {company === "Flurn" && <Link to="/portfolio/projects#flurn-projects">Flurn case studies</Link>}
+          {company === "Flurn" && <Link to="/projects#flurn-projects">Flurn case studies</Link>}
         </article>
       ))}
+      <section id="certifications" aria-labelledby="certifications-title">
+        <h2 id="certifications-title">Certifications</h2>
+        <ul className="portfolio-credentials portfolio-rows">
+          {certifications.map(({ provider, title, href }) => (
+            <li key={href}>
+              <a href={href} target="_blank" rel="noreferrer">{title}</a>
+              <span className="portfolio-meta">{provider}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

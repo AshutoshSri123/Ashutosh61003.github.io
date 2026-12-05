@@ -15,7 +15,7 @@ for (const [width, height] of [
     await expect(
       page.getByRole("heading", { name: "Ashutosh Srivastava" }),
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Ashutosh Srivastava — open portfolio" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Ashutosh Srivastava", exact: true })).toBeVisible();
     await page.mouse.wheel(0, 900);
     expect(
       await page.evaluate(() => ({
@@ -77,7 +77,7 @@ for (const [theme, background] of [["light", "rgb(252, 252, 252)"], ["dark", "rg
     await page.addInitScript(value => localStorage.setItem("personal-theme", value), theme);
     await page.route("**/main.jsx", route => route.abort());
 
-    for (const path of ["/", "/portfolio/", "/portfolio/projects/"]) {
+    for (const path of ["/", "/work/", "/projects/", "/timeline/", "/contact/"]) {
       await page.goto(path);
       await expect(page.locator("#root")).toBeEmpty();
       for (const selector of ["html", "body"]) {
@@ -90,90 +90,80 @@ for (const [theme, background] of [["light", "rgb(252, 252, 252)"], ["dark", "rg
   });
 }
 
-test("a pending portfolio download keeps the dark background between pages", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("personal-theme", "dark"));
-  await page.goto("/");
-  let finishDownload;
-  const downloading = new Promise(resolve => { finishDownload = resolve; });
-  await page.route("**/pages/Portfolio.jsx*", async route => {
-    await downloading;
-    await route.continue();
+test("the desktop navbar opens the five portfolio pages under the main domain", async ({ page }) => {
+  const authRequests = [];
+  page.on("request", request => {
+    if (/firebase|firestore|identitytoolkit|securetoken/i.test(request.url())) authRequests.push(request.url());
   });
-
-  try {
-    const request = page.waitForRequest("**/pages/Portfolio.jsx*");
-    await page.getByRole("link", { name: "Ashutosh Srivastava — open portfolio" }).click();
-    await request;
-    await expect(page).toHaveURL(/\/portfolio$/);
-    await expect(page.locator("#root")).toBeEmpty();
-    for (const selector of ["html", "body"]) {
-      await expect(page.locator(selector)).toHaveCSS("background-color", "rgb(4, 4, 4)");
-      await expect(page.locator(selector)).toHaveCSS("background-image", "none");
-    }
-  } finally {
-    finishDownload();
-  }
-
-  await expect(page.getByRole("navigation", { name: "Portfolio navigation" })).toBeVisible();
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(4, 4, 4)");
-});
-
-test("the homepage navbar opens the editorial portfolio and its own navigation", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await page.getByRole("navigation", { name: "Desktop navigation" }).getByRole("link", { name: "Portfolio" }).click();
-  await expect(page).toHaveURL(/\/portfolio$/);
-
-  const heading = page.getByRole("heading", { name: "Ashutosh Srivastava", exact: true });
-  await expect(heading).toHaveCSS("font-style", "italic");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(252, 252, 252)");
-  await expect(page.getByRole("main").locator("img")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Résumé (PDF)" })).toHaveAttribute("href", "/files/AshutoshSrivastavaResume.pdf");
-
-  const dock = page.getByRole("navigation", { name: "Portfolio navigation" });
-  await expect(page.getByRole("navigation")).toHaveCount(1);
-  await expect(dock.getByRole("link")).toHaveText(["Overview", "Work", "Projects", "Certifications", "Contact"]);
-  for (const [label, title] of [["Work", "Experience"], ["Projects", "Projects"], ["Certifications", "Certifications"], ["Contact", "Contact"], ["Overview", "Ashutosh Srivastava"]]) {
-    const link = dock.getByRole("link", { name: label });
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  const dock = page.getByRole("navigation", { name: "Desktop navigation" });
+  await expect(dock.getByRole("link")).toHaveText(["Home", "Work", "Projects", "Timeline", "Contact"]);
+  for (const [label, path, title] of [
+    ["Work", "/work", "Experience"], ["Projects", "/projects", "Projects"],
+    ["Timeline", "/timeline", "A life, so far."], ["Contact", "/contact", "Contact"],
+    ["Home", "/", "Ashutosh Srivastava"],
+  ]) {
+    const link = dock.getByRole("link", { name: label, exact: true });
     await link.click();
+    await expect(page).toHaveURL("http://127.0.0.1:5177" + path);
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
     await expect(link).toHaveAttribute("aria-current", "page");
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(4, 4, 4)");
+    await expect(page.locator("body")).toHaveCSS("background-image", "none");
   }
+  expect(authRequests).toEqual([]);
 });
 
-test("the mobile portfolio keeps the theme and exposes projects and credentials on direct routes", async ({ page }) => {
+test("projects and certifications are available directly on a narrow mobile screen", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Switch to dark mode" }).click();
-  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Portfolio" }).click();
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(4, 4, 4)");
-  await expect(page.getByRole("link", { name: "Home", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Login", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Portfolio navigation" }).getByRole("link", { name: "Certifications" })).toBeInViewport();
+  await page.goto("/projects/");
+  await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "page");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-
-  await page.goto("/portfolio/projects/");
-  await expect(page.getByRole("link", { name: "Projects", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".portfolio-detail")).toHaveCount(23);
   const project = page.locator(".portfolio-detail").filter({ hasText: "Parkinson’s Detection" });
   await project.locator("summary").click();
   await expect(project.getByRole("link", { name: "Project report" })).toHaveAttribute("href", "/files/parkinsons-disease-report.pdf");
 
-  await page.goto("/portfolio/certifications/");
+  await page.goto("/work#certifications");
+  await expect(page.getByRole("heading", { name: "Certifications" })).toBeInViewport();
   await expect(page.locator(".portfolio-credentials a")).toHaveCount(9);
   await expect(page.getByRole("link", { name: "Azure AI Fundamentals (AI-900)" })).toHaveAttribute("href", /^https:\/\/drive\.google\.com/);
-  await page.goto("/portfolio/work#hugsy-work");
+  await page.goto("/work#hugsy-work");
   await expect(page.getByRole("heading", { name: "Hugsy" })).toBeInViewport();
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.getByRole("button", { name: "Switch to light mode" }).click();
-  await page.goto("/");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(252, 252, 252)");
+});
+
+test("the public contact form submits without an account", async ({ page }) => {
+  await page.route("https://formsubmit.co/ajax/*", route => route.fulfill({ json: { success: "true" } }));
+  await page.goto("/contact/");
+  await expect(page.getByRole("link", { name: "ashu.61003@gmail.com" })).toHaveAttribute("href", "mailto:ashu.61003@gmail.com");
+  await page.getByText("Send a message", { exact: true }).click();
+  await page.getByLabel("Your name").fill("Portfolio Visitor");
+  await page.getByLabel("Email address").fill("visitor@example.com");
+  await page.getByLabel("Message", { exact: true }).fill("I’d like to talk about a project.");
+  const request = page.waitForRequest("https://formsubmit.co/ajax/*");
+  await page.getByRole("button", { name: "Send message" }).click();
+  expect((await request).postDataJSON()).toMatchObject({ name: "Portfolio Visitor", email: "visitor@example.com" });
+  await expect(page.getByRole("status")).toHaveText("Message sent.");
+});
+
+test("retired portfolio bookmarks land at their top-level destinations", async ({ page }) => {
+  for (const [before, after] of [
+    ["/portfolio", "/"], ["/portfolio/work#hugsy-work", "/work#hugsy-work"],
+    ["/portfolio/project", "/projects"], ["/portfolio/projects/", "/projects"],
+    ["/portfolio/certifications/", "/work#certifications"], ["/portfolio/contact", "/contact"],
+  ]) {
+    await page.goto(before);
+    await expect(page).toHaveURL("http://127.0.0.1:5177" + after);
+  }
 });
 
 test("retired personal pages return to the minimal homepage", async ({
   page,
 }) => {
   for (const route of [
+    "/identity", "/thoughts", "/blogs", "/dreams", "/login", "/privacy",
     "/about",
     "/opinions",
     "/beliefs",
@@ -186,7 +176,7 @@ test("retired personal pages return to the minimal homepage", async ({
   ]) {
     await page.goto(route);
     await expect(page).toHaveURL("http://127.0.0.1:5177/");
-    await expect(page.getByRole("link", { name: "Ashutosh Srivastava — open portfolio" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Ashutosh Srivastava", exact: true })).toBeVisible();
   }
 });
 
@@ -205,8 +195,8 @@ test("mobile intro and page menu fit and support closing and navigation", async 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Open page menu" })).toBeFocused();
   await page.getByRole("button", { name: "Open page menu" }).click();
-  await page.getByRole("navigation", { name: "All pages" }).getByRole("link", { name: "Portfolio", exact: true }).click();
-  await expect(page).toHaveURL(/\/portfolio$/);
+  await page.getByRole("navigation", { name: "All pages" }).getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page).toHaveURL(/\/projects$/);
 });
 
 test("mobile header clock ticks and the full-width menu wraps the toggle", async ({ page }) => {
@@ -225,21 +215,15 @@ test("mobile header clock ticks and the full-width menu wraps the toggle", async
   await expect(page.locator(".mobile-menu-surface path")).toBeVisible();
 });
 
-test("personal destinations stay empty and only the second shortcut opens the portfolio", async ({ page }) => {
+test("the mobile dock exposes exactly the five portfolio destinations", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const dock = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(dock.getByRole("link").nth(1)).toHaveAttribute("href", "/portfolio");
-  await dock.getByRole("link", { name: "Thoughts", exact: true }).click();
-  await expect(page).toHaveURL(/\/thoughts$/);
-  await expect(page.locator(".landing-content")).toHaveCount(0);
+  await expect(dock.getByRole("link")).toHaveText(["Home", "Work", "Projects", "Timeline", "Contact"]);
+  await dock.getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
   await expect(page.locator(".landing-date")).toBeVisible();
-  for (const route of ["/work", "/projects", "/identity", "/blogs", "/dreams"]) {
-    await page.goto(route);
-    await expect(page).toHaveURL(new RegExp(route + "$"));
-    await expect(page.locator(".landing-content")).toHaveCount(0);
-    await expect(page.locator(".mobile-dock")).toBeVisible();
-  }
 });
 test("holding the dock reveals labels, and holding and sliding the plus selects a page", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -260,7 +244,7 @@ test("holding the dock reveals labels, and holding and sliding the plus selects 
   await expect(page.locator(".mobile-navigation")).toHaveClass(/is-expanded/);
   await page.mouse.move(plus.x + plus.width / 2, plus.y + plus.height / 2 - 16, { steps: 5 });
   await expect(page.locator(".gesture-selected")).toHaveText("Home");
-  await page.mouse.move(plus.x + plus.width / 2 + 32, plus.y + plus.height / 2 - 16);
+  await page.mouse.move(plus.x + plus.width / 2 + 16, plus.y + plus.height / 2 - 16);
   await expect(page.locator(".gesture-selected")).toHaveText("Work");
   await page.mouse.up();
   await expect(page).toHaveURL(/\/work$/);
@@ -286,22 +270,18 @@ test("press immediately grows the circle and steers within all grid boundaries",
     await page.mouse.move(x, y);
     await expect(page.locator(".gesture-selected")).toHaveText(label);
   };
-  await move(-32, 0, "Home"); // Left edge cannot wrap to another row.
-  await move(16, 0, "Portfolio");
-  await move(32, 0, "Projects");
-  await move(32, 0, "Projects");
-  await move(-16, 0, "Work"); // Immediate reversal at the right edge.
-  await move(0, 16, "Blogs");
-  await move(0, 16, "Login"); // The last row has three cells.
-  await move(16, 0, "Login");
-  await move(0, 16, "Login");
-  await move(-32, 0, "Contact");
-  await move(0, -16, "Identity");
+  await move(-32, 0, "Home");
+  await move(16, 0, "Work");
+  await move(32, 0, "Timeline");
+  await move(32, 0, "Timeline");
+  await move(-16, 0, "Projects");
+  await move(0, 16, "Contact");
+  await move(16, 0, "Contact"); // The last row has one cell.
+  await move(0, 16, "Contact");
   await move(0, -16, "Home");
-  await move(0, -16, "Home");
-  await move(16, 16, "Thoughts"); // Diagonal movement follows both axes.
+  await move(16, 16, "Contact"); // Diagonal movement follows both axes.
   await page.mouse.up();
-  await expect(page).toHaveURL(/\/thoughts$/);
+  await expect(page).toHaveURL(/\/contact$/);
   await expect(toggle.locator("svg")).toHaveCSS("opacity", "1");
   await expect(page.locator(".mobile-navigation")).not.toHaveClass(/is-steering/);
 });
@@ -393,13 +373,13 @@ test("navigation pulses for touch, hold, each new selection and release", async 
   await expect(page.locator(".mobile-navigation")).toHaveClass(/is-steering/);
   expect(await page.evaluate(() => window.hapticCalls)).toEqual([[14, 24, 20], [8, 20, 12]]);
   await page.mouse.move(x + 16, y);
-  await expect(page.locator(".gesture-selected")).toHaveText("Portfolio");
-  await page.mouse.move(x + 32, y);
   await expect(page.locator(".gesture-selected")).toHaveText("Work");
+  await page.mouse.move(x + 32, y);
+  await expect(page.locator(".gesture-selected")).toHaveText("Projects");
   await page.mouse.move(x + 32, y - 16); // Clamped edge does not pulse.
   expect(await page.evaluate(() => window.hapticCalls)).toEqual([[14, 24, 20], [8, 20, 12], 10, 10]);
   await page.mouse.move(x + 16, y - 16);
-  await expect(page.locator(".gesture-selected")).toHaveText("Portfolio");
+  await expect(page.locator(".gesture-selected")).toHaveText("Work");
   await page.mouse.move(x, y - 16);
   await expect(page.locator(".gesture-selected")).toHaveText("Home");
   await page.mouse.up();
@@ -416,8 +396,8 @@ for (const mode of ["missing", "throws"]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page.getByRole("button", { name: "Open page menu" }).click();
-    await page.getByRole("navigation", { name: "All pages" }).getByRole("link", { name: "Thoughts", exact: true }).click();
-    await expect(page).toHaveURL(/\/thoughts$/);
+    await page.getByRole("navigation", { name: "All pages" }).getByRole("link", { name: "Projects", exact: true }).click();
+    await expect(page).toHaveURL(/\/projects$/);
   });
 }
 
@@ -454,7 +434,7 @@ test("Timeline replaces Photos and the old personal photo route redirects", asyn
   await page.getByRole("button", { name: "Open page menu" }).click();
   const menu = page.getByRole("navigation", { name: "All pages" });
   await expect(menu.getByRole("link", { name: "Photos", exact: true })).toHaveCount(0);
-  await expect(menu.getByRole("link")).toHaveCount(11);
+  await expect(menu.getByRole("link")).toHaveCount(5);
   await menu.getByRole("link", { name: "Timeline", exact: true }).click();
   await expect(page).toHaveURL(/\/timeline$/);
   await expect(page.locator(".life-event")).toHaveCount(11);
@@ -529,13 +509,13 @@ test('life introduction links lead to pages and name uses Newsreader Italic', as
   const intro = page.locator('.landing-intro');
   await expect(intro).toContainText('VIT-AP graduate');
   await expect(intro).toContainText('press the round button to steer immediately');
-  for (const [name, path] of [['timeline','/timeline'],['portfolio','/portfolio'],['contact','/contact']]) {
+  for (const [name, path] of [['timeline','/timeline'],['projects','/projects'],['certifications','/work#certifications'],['get in touch','/contact']]) {
     const link = intro.getByRole('link', { name, exact: true });
     await expect(link).toHaveAttribute('href',path);
     await expect(link).toHaveCSS('font-weight','700');
     expect(await link.evaluate(el => getComputedStyle(el).textDecorationLine)).toContain('underline');
   }
-  await intro.getByRole('link',{name:'contact', exact:true}).click();
+  await intro.getByRole('link',{name:'get in touch', exact:true}).click();
   await expect(page).toHaveURL(/\/contact$/);
 });
 
@@ -562,7 +542,7 @@ test('profile name stays on one line across phone and desktop widths', async ({p
       const portrait = el.querySelector('.landing-portrait').getBoundingClientRect();
       const copy = el.querySelector('.landing-profile-copy').getBoundingClientRect();
       const range = document.createRange();
-      range.selectNodeContents(title.querySelector('a'));
+      range.selectNodeContents(title);
       return {lines:range.getClientRects().length, titleOverflow:title.scrollWidth-title.clientWidth, subtitleOverflow:subtitle.scrollWidth-subtitle.clientWidth, left:portrait.left, right:copy.right, portraitHeight:portrait.height, copyHeight:copy.height, topDifference:portrait.top-copy.top};
     });
     expect(frame.lines, `name at ${width}`).toBe(1);
@@ -601,7 +581,7 @@ for (const width of [601, 844, 1440]) {
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Desktop navigation' });
     await expect(nav).toBeVisible();
-    await expect(nav.getByRole('link')).toHaveCount(11);
+    await expect(nav.getByRole('link')).toHaveCount(5);
     await expect(page.locator('.mobile-menu-toggle')).toBeHidden();
     const boxes = await nav.getByRole('link').evaluateAll(links => links.map(link => {
       const box = link.getBoundingClientRect();

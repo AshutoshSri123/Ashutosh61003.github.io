@@ -1,9 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Moon, Sun, Home, Briefcase, Layers, Mail, Plus, User, BookOpen, History, Lightbulb, LogIn } from "lucide-react";
+import { Link, useLocation, useNavigate, Outlet } from "react-router-dom";
+import { Moon, Sun, Home, Briefcase, Layers, Mail, Plus, History } from "lucide-react";
 import "./Landing.css";
-import Timeline from "./Timeline";
-import ReactMarkdown from "react-markdown";
 
 // Unsupported or disabled vibration must never interrupt navigation.
 function haptic(pattern = 8) {
@@ -14,34 +12,13 @@ function haptic(pattern = 8) {
   }
 }
 
-const AccountFeatures = React.lazy(async () => {
-  try {
-    if (!import.meta.env.DEV) {
-      const response = await fetch("/firebase-public-config.json");
-      if (!response.ok) throw new Error("Account configuration unavailable");
-      globalThis.__SITE_FIREBASE_CONFIG__ = await response.json();
-    }
-    return await import("../account/Features");
-  } catch {
-    return { default: function AccountUnavailable({ pathname }) {
-      return ["/login", "/contact"].includes(pathname) ? <section style={{ maxWidth: 400 }}><h1>Connection unavailable</h1><p>Please reload to try again.</p><button onClick={() => location.reload()}>Retry</button></section> : null;
-    } };
-  }
-});
-
 const pages = [
   { label: "Home", to: "/", icon: Home },
-  { label: "Portfolio", to: "/portfolio", icon: User },
   { label: "Work", to: "/work", icon: Briefcase },
   { label: "Projects", to: "/projects", icon: Layers },
-  { label: "Identity", to: "/identity", icon: User },
-  { label: "Thoughts", to: "/thoughts", icon: Lightbulb },
-  { label: "Blogs", to: "/blogs", icon: BookOpen },
   { label: "Timeline", to: "/timeline", icon: History },
   { label: "Contact", to: "/contact", icon: Mail },
 ];
-pages.push({ label: "Dreams", to: "/dreams", icon: Lightbulb }, { label: "Login", to: "/login", icon: LogIn });
-const primaryPages = [pages[0], pages[1], pages[5], pages[8]];
 
 function LocalDateTime() {
   const [now, setNow] = useState(() => new Date());
@@ -62,12 +39,24 @@ function LocalDateTime() {
 }
 
 export default function Landing({ dark, toggleTheme }) {
-  const { pathname: rawPathname } = useLocation();
+  const { pathname: rawPathname, hash } = useLocation();
   const pathname = rawPathname.replace(/\/+$/, "") || "/";
   const navigate = useNavigate();
   const isHome = pathname === "/";
-  const [homeCopy, setHomeCopy] = useState(null);
-  const [timelineContent, setTimelineContent] = useState(null);
+  const reading = !isHome && pathname !== "/timeline";
+  useLayoutEffect(() => {
+    const mode = reading ? "reading-mode" : "landing-mode";
+    document.documentElement.classList.add(mode);
+    return () => document.documentElement.classList.remove(mode);
+  }, [reading]);
+  useLayoutEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const target = hash && document.getElementById(hash.slice(1));
+      if (target) target.scrollIntoView();
+      else window.scrollTo(0, 0);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, hash]);
   const [pressed, setPressed] = useState(false);
   const dockHoldTimer = useRef(null);
   const endDockHold = () => {
@@ -220,7 +209,7 @@ export default function Landing({ dark, toggleTheme }) {
     }
   }, [dark]);
   return (
-    <main ref={pageRef} className="landing-page" aria-label="Ashutosh Srivastava">
+    <main ref={pageRef} className={reading ? "landing-page reading-page" : "landing-page"} aria-label="Ashutosh Srivastava">
       <LocalDateTime />
       <button
         className="landing-theme"
@@ -259,29 +248,18 @@ export default function Landing({ dark, toggleTheme }) {
           />
         </div>
         <div className="landing-profile-copy">
-        <h1>
-          <Link
-            to="/portfolio"
-            aria-label="Ashutosh Srivastava — open portfolio"
-            title="Open portfolio"
-          >
-            Ashutosh Srivastava
-          </Link>
-        </h1>
+        <h1>Ashutosh Srivastava</h1>
         <p className="landing-subtitle">A curious mind, thinking in products</p>
         </div>
         </header>
         <div className="landing-intro">
-          {homeCopy ? <ReactMarkdown components={{ a: ({ href, children }) => <Link to={href}>{children}</Link> }}>{homeCopy}</ReactMarkdown> : <>
-          <p>I’m <strong>Ashutosh</strong>, a VIT-AP graduate interested in products, people, and the thinking that connects them. I like asking why something feels difficult, what someone actually needs, and how a small idea can become something useful.</p>
-          <p>I’m drawn to the space between understanding a problem and building a response. That means exploring ideas, questioning assumptions, and learning by making things — often with AI, always with curiosity.</p>
-          <p>This website is my own corner of the internet, with room for more than work. My <Link to="/portfolio">portfolio</Link> brings together what I build, my <Link to="/timeline">timeline</Link> traces the path so far, and <Link to="/contact">contact</Link> is where you can start a conversation with me.</p>
+          <p>I’m <strong>Ashutosh</strong>, a VIT-AP graduate interested in products, people, and the thinking that connects them. I like asking what someone actually needs and how a small idea can become something useful.</p>
+          <p>At <Link to="/work#flurn-work">Flurn</Link>, I worked on tools for teachers and content teams. At <Link to="/work#hugsy-work">Hugsy</Link>, I worked on onboarding and growth for a couples app.</p>
+          <p>Explore my <Link to="/projects">projects</Link>, <Link to="/work#certifications">certifications</Link>, and <Link to="/timeline">timeline</Link>. You can also read my <a href="/files/AshutoshSrivastavaResume.pdf" target="_blank" rel="noreferrer">résumé</a> or <Link to="/contact">get in touch</Link>.</p>
           <p><span className="desktop-nav-help">Use the navbar below to explore every page.</span><span className="mobile-nav-help">Use the navbar for shortcuts. Tap the <button className="intro-menu-button" aria-label="Expand all pages" aria-controls="mobile-page-menu" aria-expanded={expanded} onClick={() => { haptic(); setExpanded(true); }}>+</button> for every page, or press the round button to steer immediately, slide to choose, and release.</span></p>
-          </>}
         </div>
       </div>}
-      {pathname === "/timeline" && <Timeline content={timelineContent} />}
-      <React.Suspense fallback={null}><AccountFeatures pathname={pathname} onHomeContent={setHomeCopy} onTimelineContent={setTimelineContent} /></React.Suspense>
+      <Outlet />
       <nav className="desktop-navigation" aria-label="Desktop navigation">
         {pages.map(({ label, to, icon: Icon }) => (
           <Link key={label} to={to} aria-current={pathname === to ? "page" : undefined}>
@@ -309,7 +287,7 @@ export default function Landing({ dark, toggleTheme }) {
           </nav>
         </div>
         <nav className="mobile-dock" onContextMenu={(event) => event.preventDefault()} onPointerDown={beginDockHold} onPointerUp={endDockHold} onPointerCancel={endDockHold} onPointerLeave={endDockHold} onLostPointerCapture={endDockHold} aria-label="Main navigation" aria-hidden={expanded} inert={expanded ? "" : undefined}>
-          {primaryPages.map(({ label, to, icon: Icon }) => (
+          {pages.map(({ label, to, icon: Icon }) => (
             <Link key={label} to={to} aria-label={label} aria-current={pathname === to ? "page" : undefined}>
               <Icon size={23} strokeWidth={1.6} /><span className="dock-label">{label}</span>
             </Link>

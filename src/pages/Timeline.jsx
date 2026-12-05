@@ -2,9 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { lifeEvents, timelineTitle } from "./timeline-data";
 import "./Timeline.css";
 
-export default function Timeline({ content }) {
-  const events = content?.events || lifeEvents;
-  const title = content?.title || timelineTitle;
+export default function Timeline() {
+  const events = lifeEvents;
   const scrollRef = useRef(null);
   const rows = useRef([]);
   const [active, setActive] = useState(0);
@@ -34,7 +33,7 @@ export default function Timeline({ content }) {
     return () => { cancelAnimationFrame(frame); resize.disconnect(); scroller.removeEventListener("scroll", schedule); };
   }, [events]);
   return <section className="life-timeline" aria-labelledby="life-title">
-    <header className="life-heading"><p>2003 — 2026</p><h1 id="life-title">{title}</h1><span>Small chapters. A continuing story.</span></header>
+    <header className="life-heading"><p>2003 — 2026</p><h1 id="life-title">{timelineTitle}</h1><span>Small chapters. A continuing story.</span></header>
     <div className="life-window">
       <div className="life-scroll" ref={scrollRef} tabIndex={0} role="region" aria-label="Life timeline, scroll to explore">
         <ol className="life-track">

@@ -214,4 +214,3 @@ h1.hero-title {
 /* Reusable typography and reading layout for future pages. */
 .text-column { max-width: var(--content-width); margin-inline: auto; padding: 5rem 1.5rem; text-align: left; }
 strong, b { font-weight: 500; }
-html.portfolio-mode .container { max-width: 1200px; }
