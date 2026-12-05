@@ -213,7 +213,7 @@ html.reading-mode body {
   gap: .35rem;
 }
 
-.portfolio-form :is(label:last-of-type, p, button) {
+.portfolio-form :is(.message-field, p) {
   grid-column: 1 / -1;
 }
 
@@ -231,14 +231,59 @@ html.reading-mode body {
   background: #191919;
 }
 
-.portfolio-form button {
-  justify-self: start;
+.message-field {
+  display: grid;
+  gap: .35rem;
+}
+
+.message-box {
+  position: relative;
+}
+
+.portfolio-form textarea {
+  display: block;
+  width: 100%;
+  padding-bottom: 4rem;
+  resize: vertical;
+}
+
+.portfolio-form .message-send {
+  position: absolute;
+  right: .75rem;
+  bottom: .75rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
   background: var(--landing-text);
   color: var(--landing-bg);
 }
 
-.portfolio-form button:disabled { opacity: .65; }
-.portfolio-form textarea { resize: vertical; }
+.message-send[data-status="sending"] svg {
+  animation: message-spin 850ms linear infinite;
+}
+
+.message-send[data-status="sent"] {
+  animation: message-confirm 480ms cubic-bezier(.2, .75, .3, 1) both;
+}
+
+@keyframes message-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes message-confirm {
+  0% { transform: scale(.72); box-shadow: 0 0 0 0 var(--landing-text); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); box-shadow: 0 0 0 12px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-send[data-status="sending"] svg,
+  .message-send[data-status="sent"] { animation: none; }
+}
+
 .portfolio-form p { margin: 0; }
 .portfolio-form p:empty { margin-top: -1rem; }
 

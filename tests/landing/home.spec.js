@@ -156,6 +156,12 @@ test("the public contact form submits without an account", async ({ page }) => {
   await page.getByRole("button", { name: "Send message" }).click();
   expect((await request).postDataJSON()).toMatchObject({ name: "Portfolio Visitor", email: "visitor@example.com" });
   await expect(page.getByRole("status")).toHaveText("Message sent.");
+  const sent = page.locator(".message-box").getByRole("button", { name: "Message sent" });
+  await expect(sent).toHaveCSS("animation-name", "message-confirm");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(sent).toHaveCSS("animation-name", "none");
+  await page.getByLabel("Message", { exact: true }).fill("Another question");
+  await expect(page.getByRole("button", { name: "Send message" })).toBeEnabled();
 });
 
 test("retired portfolio bookmarks land at their top-level destinations", async ({ page }) => {

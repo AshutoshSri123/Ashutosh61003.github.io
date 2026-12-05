@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { ArrowUp, Check, Loader2 } from "lucide-react";
 
 const email = "ashu.61003@gmail.com";
 const contacts = [
@@ -12,6 +13,8 @@ const contacts = [
 export default function Contact() {
   const [status, setStatus] = useState("idle");
   const sending = status === "sending";
+  const sent = status === "sent";
+  const SendIcon = sending ? Loader2 : sent ? Check : ArrowUp;
 
   async function sendMessage(event) {
     event.preventDefault();
@@ -44,11 +47,24 @@ export default function Contact() {
 
   return (
     <div className="portfolio-stack contact-page">
-      <form className="portfolio-form" aria-labelledby="page-title" onSubmit={sendMessage}>
+      <form className="portfolio-form" aria-labelledby="page-title" onSubmit={sendMessage} onInput={() => { if (sent) setStatus("idle"); }}>
         <label>Your name<input name="name" autoComplete="name" required /></label>
         <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
-        <label>Message<textarea name="message" rows={4} required /></label>
-        <button type="submit" disabled={sending}>{sending ? "Sending…" : "Send message"}</button>
+        <div className="message-field">
+          <label htmlFor="contact-message">Message</label>
+          <div className="message-box">
+            <textarea id="contact-message" name="message" rows={4} required />
+            <button
+              type="submit"
+              className="message-send"
+              data-status={status}
+              disabled={sending || sent}
+              aria-label={sending ? "Sending message" : sent ? "Message sent" : "Send message"}
+            >
+              <SendIcon size={21} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
         <p role="status">
           {status === "empty" && "Enter your name, email address, and message."}
           {status === "sent" && "Message sent."}
