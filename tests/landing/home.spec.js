@@ -181,8 +181,10 @@ test("the public contact form submits without an account", async ({ page }) => {
     animation.finish();
     return { width, height, green, finalColor: getComputedStyle(button).backgroundColor };
   });
-  expect(confirmation).toEqual({ width: 44, height: 44, green: "rgb(22, 116, 71)", finalColor: "rgb(34, 34, 34)" });
-  await expect(sent.locator("svg")).toHaveCSS("animation-name", "message-tick");
+  expect(confirmation).toEqual({ width: 44, height: 44, green: "rgb(34, 197, 94)", finalColor: "rgb(34, 34, 34)" });
+  const tick = sent.locator("path");
+  await expect(tick).toHaveCSS("animation-name", "message-tick");
+  await expect(tick).toHaveAttribute("d", "M4 12 9 17 20 6");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(sent).toHaveCSS("animation-name", "none");
   await page.getByLabel("Message", { exact: true }).fill("Another question");

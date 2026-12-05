@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Check, Loader2, SendHorizontal } from "lucide-react";
+import { Loader2, SendHorizontal } from "lucide-react";
 
 const email = "ashu.61003@gmail.com";
 const subject = "Portfolio website inquiry";
@@ -18,7 +18,7 @@ export default function Contact() {
   const hasMessage = draft.trim().length > 0;
   const sending = status === "sending";
   const sent = status === "sent";
-  const SendIcon = sending ? Loader2 : sent ? Check : SendHorizontal;
+  const SendIcon = sending ? Loader2 : SendHorizontal;
 
   async function sendMessage(event) {
     event.preventDefault();
@@ -71,7 +71,11 @@ export default function Contact() {
               disabled={sending || sent || !hasMessage}
               aria-label={sending ? "Sending message" : sent ? "Message sent" : "Send message"}
             >
-              <SendIcon size={21} aria-hidden="true" />
+              {sent ? (
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 12 9 17 20 6" pathLength="1" />
+                </svg>
+              ) : <SendIcon size={21} aria-hidden="true" />}
             </button>
           </div>
         </div>

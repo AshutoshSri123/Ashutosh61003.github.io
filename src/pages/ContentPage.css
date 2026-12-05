@@ -289,23 +289,23 @@ html.reading-mode body {
 }
 
 @keyframes message-confirm {
-  0%, 60% { background-color: #167447; color: white; }
+  0%, 60% { background-color: #22c55e; color: #102519; }
   100% { background-color: var(--landing-text); color: var(--landing-bg); }
 }
 
-.message-send[data-status="sent"] svg {
-  stroke-dasharray: 24;
+.message-send[data-status="sent"] path {
+  stroke-dasharray: 1;
   animation: message-tick 380ms ease-out both;
 }
 
 @keyframes message-tick {
-  from { stroke-dashoffset: 24; }
+  from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .message-send[data-status="sending"] svg,
-  .message-send[data-status="sent"] svg,
+  .message-send[data-status="sent"] path,
   .message-send[data-status="sent"] { animation: none; }
 }
 
