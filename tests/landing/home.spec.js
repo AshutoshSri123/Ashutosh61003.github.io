@@ -129,6 +129,17 @@ test("projects and certifications are available directly on a narrow mobile scre
   await page.goto("/work#certifications");
   await expect(page.getByRole("heading", { name: "Certifications" })).toBeInViewport();
   await expect(page.locator(".portfolio-credentials a")).toHaveCount(9);
+  const logos = await page.locator(".portfolio-credentials img").evaluateAll(images =>
+    Promise.all(images.map(async image => {
+      await image.decode();
+      return image.getAttribute("src");
+    })),
+  );
+  expect(logos).toEqual([
+    "/images/logo-microsoft.webp", "/images/logo-microsoft.webp", "/images/logo-mongodb.jpeg",
+    "/images/logo-nvidia.jpeg", "/images/logo-nvidia.jpeg", "/images/logo-udemy.png",
+    "/images/logo-oracle.jpeg", "/images/logo-ey.png", "/images/logo-linkedin.jpeg",
+  ]);
   await expect(page.getByRole("link", { name: "Azure AI Fundamentals (AI-900)" })).toHaveAttribute("href", /^https:\/\/drive\.google\.com/);
   await page.goto("/work#hugsy-work");
   await expect(page.getByRole("heading", { name: "Hugsy" })).toBeInViewport();

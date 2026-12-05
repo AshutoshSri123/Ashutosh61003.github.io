@@ -52,10 +52,13 @@ export default function Work() {
       <section id="certifications" aria-labelledby="certifications-title">
         <h2 id="certifications-title">Certifications</h2>
         <ul className="portfolio-credentials portfolio-rows">
-          {certifications.map(({ provider, title, href }) => (
+          {certifications.map(({ provider, logo, title, href }) => (
             <li key={href}>
-              <a href={href} target="_blank" rel="noreferrer">{title}</a>
-              <span className="portfolio-meta">{provider}</span>
+              <img src={logo} width="40" height="40" alt="" />
+              <div>
+                <a href={href} target="_blank" rel="noreferrer">{title}</a>
+                <span className="portfolio-meta">{provider}</span>
+              </div>
             </li>
           ))}
         </ul>

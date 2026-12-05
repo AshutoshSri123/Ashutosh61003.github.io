@@ -206,8 +206,20 @@ html.reading-mode body {
 }
 
 .portfolio-credentials li {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
   border-top: 1px solid var(--portfolio-border);
   padding-block: .85rem;
+}
+
+.portfolio-credentials img {
+  flex: none;
+  object-fit: contain;
+  padding: 2px;
+  border: 1px solid var(--portfolio-border);
+  border-radius: .5rem;
+  background: #fff;
 }
 
 .portfolio-credentials li:last-child {
