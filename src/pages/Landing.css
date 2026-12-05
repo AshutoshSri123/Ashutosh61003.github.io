@@ -116,6 +116,12 @@ html.landing-mode {
   .landing-intro { font-size: .875rem; }
 }
 
+@media (max-width: 360px) and (max-height: 600px) {
+  .landing-content { padding-top: 4.5rem; }
+  .landing-intro { margin-top: 1.125rem; }
+  .landing-intro p + p { margin-top: .75em; }
+}
+
 @media (min-width: 601px) and (max-height: 500px) {
   .landing-content { width: min(calc(100% - 6rem), 40rem); padding-top: 1.5rem; }
   .landing-portrait { width: 3.5rem; }
