@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { Plus } from "lucide-react";
 
 const email = "ashu.61003@gmail.com";
 const contacts = [
-  { label: "Email", text: email, href: `mailto:${email}` },
-  { label: "LinkedIn", text: "Ashutosh Srivastava", href: "https://www.linkedin.com/in/ashutosh-srivastava-892433226/" },
-  { label: "GitHub", text: "AshutoshSri123", href: "https://github.com/AshutoshSri123" },
+  { label: "Email", logo: "gmail", href: `mailto:${email}` },
+  { label: "LinkedIn", logo: "linkedin", href: "https://www.linkedin.com/in/ashutosh-srivastava-892433226/" },
+  { label: "GitHub", logo: "github", href: "https://github.com/AshutoshSri123" },
+  { label: "X", logo: "x", href: "https://x.com/_Ashutosh_Sri_" },
+  { label: "Instagram", logo: "instagram", href: "https://www.instagram.com/ashutoshsrivastava.me/" },
 ];
 
 export default function Contact() {
@@ -43,28 +44,27 @@ export default function Contact() {
 
   return (
     <div className="portfolio-stack contact-page">
-      <dl className="portfolio-index">
-        {contacts.map(({ label, text, href }) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd><a href={href} target={label === "Email" ? undefined : "_blank"} rel="noreferrer">{text}</a></dd>
-          </div>
+      <form className="portfolio-form" aria-labelledby="page-title" onSubmit={sendMessage}>
+        <label>Your name<input name="name" autoComplete="name" required /></label>
+        <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
+        <label>Message<textarea name="message" rows={4} required /></label>
+        <button type="submit" disabled={sending}>{sending ? "Sending…" : "Send message"}</button>
+        <p role="status">
+          {status === "empty" && "Enter your name, email address, and message."}
+          {status === "sent" && "Message sent."}
+          {status === "error" && "I couldn’t receive your message. Please try again or email me directly."}
+        </p>
+      </form>
+      <ul className="contact-links" aria-label="Contact links">
+        {contacts.map(({ label, logo, href }) => (
+          <li key={logo}>
+            <a href={href} target={logo === "gmail" ? undefined : "_blank"} rel="noreferrer">
+              <img src={`/images/contact/${logo}.svg`} width="22" height="22" alt="" />
+              {label}
+            </a>
+          </li>
         ))}
-      </dl>
-      <details className="portfolio-detail">
-        <summary><strong>Send a message</strong><Plus size={18} strokeWidth={1.5} aria-hidden="true" /></summary>
-        <form className="portfolio-form portfolio-detail-body" onSubmit={sendMessage}>
-          <label>Your name<input name="name" autoComplete="name" required /></label>
-          <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
-          <label>Message<textarea name="message" rows={4} required /></label>
-          <button type="submit" disabled={sending}>{sending ? "Sending…" : "Send message"}</button>
-          <p role="status">
-            {status === "empty" && "Enter your name, email address, and message."}
-            {status === "sent" && "Message sent."}
-            {status === "error" && "I couldn’t receive your message. Please try again or email me directly."}
-          </p>
-        </form>
-      </details>
+      </ul>
     </div>
   );
 }

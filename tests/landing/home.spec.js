@@ -102,7 +102,7 @@ test("the desktop navbar opens the four portfolio pages under the main domain", 
   await expect(dock.getByRole("link")).toHaveText(["Home", "Work", "Projects", "Contact"]);
   for (const [label, path, title] of [
     ["Work", "/work", "Experience"], ["Projects", "/projects", "Projects"],
-    ["Contact", "/contact", "Contact"],
+    ["Contact", "/contact", "Send a message"],
     ["Home", "/", "Ashutosh Srivastava"],
   ]) {
     const link = dock.getByRole("link", { name: label, exact: true });
@@ -148,8 +148,7 @@ test("projects and certifications are available directly on a narrow mobile scre
 test("the public contact form submits without an account", async ({ page }) => {
   await page.route("https://formsubmit.co/ajax/*", route => route.fulfill({ json: { success: "true" } }));
   await page.goto("/contact/");
-  await expect(page.getByRole("link", { name: "ashu.61003@gmail.com" })).toHaveAttribute("href", "mailto:ashu.61003@gmail.com");
-  await page.getByText("Send a message", { exact: true }).click();
+  await expect(page.getByRole("link", { name: "Email" })).toHaveAttribute("href", "mailto:ashu.61003@gmail.com");
   await page.getByLabel("Your name").fill("Portfolio Visitor");
   await page.getByLabel("Email address").fill("visitor@example.com");
   await page.getByLabel("Message", { exact: true }).fill("I’d like to talk about a project.");
@@ -423,7 +422,6 @@ for (const [path, leadSelector, bodySelector] of [
     await finishEntrance();
 
     if (path === "/contact") {
-      await page.getByText("Send a message", { exact: true }).click();
       await page.getByLabel("Your name").fill("Portfolio visitor");
     }
     if (path === "/projects") await page.locator(".portfolio-detail summary").first().click();

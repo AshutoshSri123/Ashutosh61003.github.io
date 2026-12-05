@@ -13,7 +13,7 @@ import Work from "./pages/Work";
 import useSiteTheme from "./pages/useSiteTheme";
 import "./pages/ContentPage.css";
 
-function ContentPage({ title, children }) {
+function ContentPage({ title, heading = title, children }) {
   useEffect(() => {
     const previousTitle = document.title;
     document.title = `${title} · Ashutosh Srivastava`;
@@ -22,7 +22,7 @@ function ContentPage({ title, children }) {
 
   return (
     <section className="portfolio-column" aria-labelledby="page-title">
-      <header className="portfolio-heading"><h1 id="page-title">{title}</h1></header>
+      <header className="portfolio-heading"><h1 id="page-title">{heading}</h1></header>
       {children}
     </section>
   );
@@ -50,7 +50,7 @@ function SiteRoutes() {
         <Route index element={null} />
         <Route path="work" element={<ContentPage key="work" title="Experience"><Work /></ContentPage>} />
         <Route path="projects" element={<ContentPage key="projects" title="Projects"><Projects /></ContentPage>} />
-        <Route path="contact" element={<ContentPage key="contact" title="Contact"><Contact /></ContentPage>} />
+        <Route path="contact" element={<ContentPage key="contact" title="Contact" heading="Send a message"><Contact /></ContentPage>} />
       </Route>
       <Route path="*" element={<RetiredPage />} />
     </Routes>
