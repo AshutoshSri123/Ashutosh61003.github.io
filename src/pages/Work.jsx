@@ -58,7 +58,7 @@ export default function Work() {
     <div className="portfolio-stack work-page">
       <div className="experience-list">
         {companies.map(company => (
-          <section className="experience-company" key={company.id} aria-labelledby={`${company.id}-company`}>
+          <section className="experience-company" id={company.id} key={company.id} aria-labelledby={`${company.id}-company`}>
             <img className="experience-logo" src={company.image} width="48" height="48" alt="" />
             <div>
               <h2 id={`${company.id}-company`}>{company.name}</h2>
