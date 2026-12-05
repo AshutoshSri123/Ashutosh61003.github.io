@@ -405,7 +405,7 @@ for (const [width, height] of [[390, 844], [320, 568], [1440, 900]]) {
   test(`timeline scrolls around a central focus at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/timeline/");
-    await page.locator(".life-timeline").evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+    await page.locator(".life-window").evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
     await expect(page.getByRole("heading", { name: "A life, so far.", exact: true })).toBeVisible();
     const scroller = page.getByRole("region", { name: "Life timeline, scroll to explore" });
     const current = page.locator(".life-event[aria-current=step]");
@@ -626,5 +626,58 @@ for (const width of [390, 1440]) {
     await page.getByRole('button', { name: 'Switch to dark mode' }).click();
     await expect(page.locator('.landing-profile')).toHaveCSS('animation-name', 'none');
     await expect(page.locator('.landing-intro p').first()).toHaveCSS('animation-name', 'none');
+  });
+}
+
+for (const [path, leadSelector, bodySelector] of [
+  ["/work", ".portfolio-heading", ".work-page"],
+  ["/projects", ".portfolio-heading", ".projects-page"],
+  ["/timeline", ".life-heading", ".life-window"],
+  ["/contact", ".portfolio-heading", ".contact-page"],
+]) {
+  test(`theme changes replay the staggered entrance on ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    const lead = page.locator(leadSelector);
+    const body = page.locator(bodySelector);
+    const finishEntrance = () => body.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+    await finishEntrance();
+
+    if (path === "/contact") {
+      await page.getByText("Send a message", { exact: true }).click();
+      await page.getByLabel("Your name").fill("Portfolio visitor");
+    }
+    if (path === "/projects") await page.locator(".portfolio-detail summary").first().click();
+    if (path === "/timeline") {
+      await page.locator(".life-scroll").evaluate(el => { el.scrollTop = el.scrollHeight; });
+      await expect(page.locator(".life-event[aria-current=step]")).toContainText("Flurn");
+    }
+
+    for (const theme of ["dark", "light"]) {
+      await page.getByRole("button", { name: `Switch to ${theme} mode` }).click();
+      const animationState = await page.evaluate(([heading, content]) => [heading, content, ".mobile-navigation"].map(selector => {
+        const element = document.querySelector(selector);
+        return {
+          running: element.getAnimations().map(animation => animation.animationName),
+          delay: getComputedStyle(element).animationDelay,
+        };
+      }), [leadSelector, bodySelector]);
+      expect(animationState).toEqual([
+        { running: ["landing-text-enter"], delay: "0.12s" },
+        { running: ["landing-text-enter"], delay: "0.35s" },
+        { running: ["landing-chrome-enter"], delay: "0.12s" },
+      ]);
+      await expect(page.locator("body")).toHaveCSS("background-color", theme === "dark" ? "rgb(4, 4, 4)" : "rgb(252, 252, 252)");
+      await finishEntrance();
+    }
+
+    if (path === "/contact") await expect(page.getByLabel("Your name")).toHaveValue("Portfolio visitor");
+    if (path === "/projects") await expect(page.locator(".portfolio-detail").first()).toHaveAttribute("open", "");
+    if (path === "/timeline") await expect(page.locator(".life-event[aria-current=step]")).toContainText("Flurn");
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.getByRole("button", { name: "Switch to dark mode" }).click();
+    await expect(lead).toHaveCSS("animation-name", "none");
+    await expect(body).toHaveCSS("animation-name", "none");
   });
 }

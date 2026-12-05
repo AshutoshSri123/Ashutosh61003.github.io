@@ -28,7 +28,7 @@
 .life-copy { padding: 24px 4px 24px 34px; opacity: calc(.22 + var(--focus) * .78); transform: scale(calc(.96 + var(--focus) * .04)); transform-origin: left center; }
 .life-copy h2 { color: inherit; font-size: clamp(17px, 2.2vw, 21px); font-weight: 400; letter-spacing: -.025em; line-height: 1.45; margin: 0 0 10px; }
 .life-copy p { color: inherit; margin: 0; font-size: 13px; line-height: 1.8; max-width: 380px; opacity: .65; }
-.life-footnote { color: inherit; position: absolute; bottom: 58px; width: 100%; text-align: center; margin: 0; font-size: 10px; opacity: .45; line-height: 1.8; }
+.life-footnote { --entrance-opacity: .45; color: inherit; position: absolute; bottom: 58px; width: 100%; text-align: center; margin: 0; font-size: 10px; opacity: var(--entrance-opacity); line-height: 1.8; }
 .life-footnote > span:first-child { margin-left: 8px; }
 .life-date-note { display: block; font-size: 9px; opacity: .7; }
 @media (max-width: 600px) {

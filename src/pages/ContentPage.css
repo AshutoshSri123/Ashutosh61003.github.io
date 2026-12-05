@@ -31,12 +31,6 @@ html.reading-mode body {
   padding-block: clamp(5rem, 12svh, 7rem) calc(7rem + env(safe-area-inset-bottom, 0px));
   font-size: 1rem;
   line-height: 1.65;
-  animation: portfolio-enter 500ms cubic-bezier(.16, 1, .3, 1) both;
-}
-
-@keyframes portfolio-enter {
-  from { opacity: 0; translate: 0 .65rem; }
-  to { opacity: 1; translate: 0 0; }
 }
 
 .portfolio-column :is(h1, h2, p) {
@@ -240,8 +234,4 @@ html.reading-mode body {
   .portfolio-column { width: calc(100% - 2rem); }
   .portfolio-heading { margin-bottom: 1.45rem; }
   .portfolio-index > div { grid-template-columns: 1fr; padding-block: .7rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .portfolio-column { animation: none; }
 }

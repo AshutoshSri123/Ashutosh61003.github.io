@@ -199,7 +199,7 @@ export default function Landing({ dark, toggleTheme }) {
   }, [pathname]);
   const pageRef = useRef(null);
   useLayoutEffect(() => {
-    // Restart CSS entrances without remounting forms, navigation, or account state.
+    // Restart CSS entrances without remounting the page or resetting its state.
     const entranceElements = [...(pageRef.current?.querySelectorAll("*") || [])]
       .filter((element) => /landing-(text|chrome)-enter/.test(getComputedStyle(element).animationName));
     entranceElements.forEach((element) => { element.style.animation = "none"; });
