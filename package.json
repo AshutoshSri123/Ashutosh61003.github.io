@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "build:pages-root": "node scripts/sync-pages-root.mjs",
     "test:site": "playwright test -c playwright.landing.config.js",
-    "lint:site": "eslint --no-eslintrc --config .eslintrc.personal.cjs src/App.jsx src/pages/Landing.jsx src/pages/Contact.jsx src/pages/Projects.jsx src/pages/Work.jsx src/pages/Timeline.jsx src/pages/timeline-data.js src/pages/portfolio-credentials.js src/pages/portfolio-projects.js src/pages/useSiteTheme.js scripts --ext js,jsx,mjs --max-warnings 0",
+    "lint:site": "eslint --no-eslintrc --config .eslintrc.personal.cjs src/App.jsx src/pages/Landing.jsx src/pages/Contact.jsx src/pages/Projects.jsx src/pages/Work.jsx src/pages/portfolio-credentials.js src/pages/portfolio-projects.js src/pages/useSiteTheme.js scripts --ext js,jsx,mjs --max-warnings 0",
     "check:public-config": "node scripts/check-public-config.mjs"
   },
   "dependencies": {

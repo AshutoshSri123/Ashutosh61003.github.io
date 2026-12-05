@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, Outlet } from "react-router-dom";
-import { Moon, Sun, Home, Briefcase, Layers, Mail, History } from "lucide-react";
+import { Moon, Sun, Home, Briefcase, Layers, Mail } from "lucide-react";
 import "./Landing.css";
 
 // Unsupported or disabled vibration must never interrupt navigation.
@@ -16,7 +16,6 @@ const pages = [
   { label: "Home", to: "/", icon: Home },
   { label: "Work", to: "/work", icon: Briefcase },
   { label: "Projects", to: "/projects", icon: Layers },
-  { label: "Timeline", to: "/timeline", icon: History },
   { label: "Contact", to: "/contact", icon: Mail },
 ];
 
@@ -42,7 +41,7 @@ export default function Landing({ dark, toggleTheme }) {
   const { pathname: rawPathname, hash } = useLocation();
   const pathname = rawPathname.replace(/\/+$/, "") || "/";
   const isHome = pathname === "/";
-  const reading = !isHome && pathname !== "/timeline";
+  const reading = !isHome;
   useLayoutEffect(() => {
     const mode = reading ? "reading-mode" : "landing-mode";
     document.documentElement.classList.add(mode);
@@ -114,7 +113,7 @@ export default function Landing({ dark, toggleTheme }) {
         <div className="landing-intro">
           <p>I’m <strong>Ashutosh</strong>, a VIT-AP graduate interested in products, people, and the thinking that connects them. I like asking what someone actually needs and how a small idea can become something useful.</p>
           <p>At <Link to="/work#flurn-work">Flurn</Link>, I worked on tools for teachers and content teams. At <Link to="/work#hugsy-work">Hugsy</Link>, I worked on onboarding and growth for a couples app.</p>
-          <p>Explore my <Link to="/projects">projects</Link>, <Link to="/work#certifications">certifications</Link>, and <Link to="/timeline">timeline</Link>. You can also read my <a href="/files/AshutoshSrivastavaResume.pdf" target="_blank" rel="noreferrer">résumé</a> or <Link to="/contact">get in touch</Link>.</p>
+          <p>Explore my <Link to="/projects">projects</Link> and <Link to="/work#certifications">certifications</Link>. You can also read my <a href="/files/AshutoshSrivastavaResume.pdf" target="_blank" rel="noreferrer">résumé</a> or <Link to="/contact">get in touch</Link>.</p>
         </div>
       </div>}
       <Outlet />

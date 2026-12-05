@@ -9,7 +9,6 @@ import {
 import Contact from "./pages/Contact";
 import Landing from "./pages/Landing";
 import Projects from "./pages/Projects";
-import Timeline from "./pages/Timeline";
 import Work from "./pages/Work";
 import useSiteTheme from "./pages/useSiteTheme";
 import "./pages/ContentPage.css";
@@ -30,7 +29,6 @@ function ContentPage({ title, children }) {
 }
 
 const movedPages = {
-  "/photography": "/timeline",
   "/portfolio/work": "/work",
   "/portfolio/project": "/projects",
   "/portfolio/projects": "/projects",
@@ -52,7 +50,6 @@ function SiteRoutes() {
         <Route index element={null} />
         <Route path="work" element={<ContentPage key="work" title="Experience"><Work /></ContentPage>} />
         <Route path="projects" element={<ContentPage key="projects" title="Projects"><Projects /></ContentPage>} />
-        <Route path="timeline" element={<Timeline />} />
         <Route path="contact" element={<ContentPage key="contact" title="Contact"><Contact /></ContentPage>} />
       </Route>
       <Route path="*" element={<RetiredPage />} />
