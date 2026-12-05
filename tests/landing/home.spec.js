@@ -271,15 +271,18 @@ test("Work shows role summaries and expands the original experience details", as
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/work");
-    await expect(page.locator("#flurn-engineer summary")).toContainText("Product Engineer");
+    const flurn = page.getByRole("region", { name: "Flurn", exact: true });
+    await expect(flurn).toHaveCount(1);
+    await expect(flurn.locator("details")).toHaveCount(2);
+    await expect(flurn.locator("#flurn-engineer summary")).toContainText("Product Engineer");
     await expect(page.locator("#flurn-engineer summary")).toContainText("Aug 2026 – Present");
     const internship = page.locator("#flurn-work");
     await expect(internship.locator("summary")).toContainText("4 months");
     await expect(internship.locator(".experience-body")).toBeHidden();
     await internship.locator("summary").click();
     await expect(internship.getByText(/Coordinated three major releases/)).toBeVisible();
-    for (const [id, file] of [["flurn-work", "flurn.jpeg"], ["hugsy-work", "hugsy.jpg"]]) {
-      const logo = page.locator(`#${id} img`);
+    for (const [company, file] of [["Flurn", "flurn.jpeg"], ["Hugsy", "hugsy.jpg"]]) {
+      const logo = page.getByRole("region", { name: company, exact: true }).locator("img");
       await expect(logo).toBeVisible();
       await expect(logo).toHaveAttribute("src", `/images/${file}`);
       await expect(logo).toHaveJSProperty("complete", true);

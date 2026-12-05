@@ -79,35 +79,67 @@ html.reading-mode body {
 
 .experience-list {
   display: grid;
-  gap: .75rem;
+  gap: 1.75rem;
 }
 
-.portfolio-role {
-  border: 1px solid var(--portfolio-border);
-  border-radius: .875rem;
+.experience-company {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: .85rem;
+}
+
+.experience-company + .experience-company {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--portfolio-border);
+}
+
+.experience-logo { border-radius: .625rem; }
+.experience-company h2 { margin: 0 0 .65rem; }
+
+.experience-roles {
+  padding: 0;
+  list-style: none;
+}
+
+.experience-roles > li { position: relative; }
+.experience-roles > li + li { margin-top: .85rem; }
+
+.experience-progression > li { padding-inline-start: 1.25rem; }
+
+.experience-progression > li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: .47rem;
+  inset-inline-start: 0;
+  width: .45rem;
+  height: .45rem;
+  border-radius: 50%;
+  background: var(--portfolio-muted);
+}
+
+.experience-progression > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block: 1.12rem -.99rem;
+  inset-inline-start: calc(.225rem - .5px);
+  width: 1px;
+  background: var(--portfolio-border);
 }
 
 .portfolio-role-heading {
   display: flex;
-  align-items: center;
-  gap: .75rem;
-  padding: .9rem 1rem;
+  align-items: start;
+  justify-content: space-between;
+  gap: .5rem;
   list-style: none;
-  border-radius: inherit;
   cursor: pointer;
 }
 
 .portfolio-role-heading::-webkit-details-marker { display: none; }
 
-.portfolio-role-heading img {
-  flex: none;
-  border-radius: .625rem;
-}
-
 .experience-heading-copy {
   display: grid;
-  flex: 1;
-  gap: .12rem;
+  gap: .2rem;
   line-height: 1.4;
 }
 
@@ -118,12 +150,14 @@ html.reading-mode body {
 
 .portfolio-role[open] .experience-chevron { rotate: 180deg; }
 
-.portfolio-role .experience-body {
-  margin: 0 1rem;
-  padding: .85rem 0 1rem;
-  border: 0;
-  border-top: 1px solid var(--portfolio-border);
+.experience-body {
+  margin-top: .8rem;
+  padding-bottom: .4rem;
 }
+
+.experience-body p { margin: 0 0 .75rem; }
+.experience-body ul { padding-left: 1.2rem; margin-bottom: .75rem; }
+.experience-body li + li { margin-top: .35rem; }
 
 .portfolio-column .portfolio-meta {
   display: block;

@@ -3,43 +3,51 @@ import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import { certifications } from "./portfolio-credentials";
 
-const roles = [
+const companies = [
   {
-    company: "Flurn",
+    id: "flurn",
+    name: "Flurn",
     image: "/images/flurn.jpeg",
-    id: "flurn-engineer",
-    role: "Product Engineer",
-    location: "Bangalore",
-    period: "Aug 2026 – Present",
-    summary: "I joined Flurn as a Product Engineer in August 2026 after completing a four-month product management internship.",
-  },
-  {
-    company: "Flurn",
-    image: "/images/flurn.jpeg",
-    id: "flurn-work",
-    role: "Product Management Intern",
-    period: "2026 · 4 months",
-    location: "Bangalore",
-    summary: "Led product work across five EdTech products, including Content Studio CMS, AI Quiz Validator, TeachAI Assistant, TeacherHub, and ProgramFlow Manager.",
-    contributions: [
-      "Coordinated three major releases across product, design, and engineering.",
-      "Automated content workflows, teacher onboarding, and scheduling for operations supporting 50+ teachers and 1,000+ learners, reducing manual effort by 40%.",
-      "Conducted 20+ teacher and student interviews to inform AI features such as question generation and teacher analytics.",
-      "Defined success metrics for engagement, retention, NPS, and operational efficiency.",
+    roles: [
+      {
+        id: "flurn-engineer",
+        role: "Product Engineer",
+        location: "Bangalore",
+        period: "Aug 2026 – Present",
+        summary: "I joined Flurn as a Product Engineer in August 2026 after completing a four-month product management internship.",
+      },
+      {
+        id: "flurn-work",
+        role: "Product Management Intern",
+        period: "2026 · 4 months",
+        location: "Bangalore",
+        summary: "Led product work across five EdTech products, including Content Studio CMS, AI Quiz Validator, TeachAI Assistant, TeacherHub, and ProgramFlow Manager.",
+        contributions: [
+          "Coordinated three major releases across product, design, and engineering.",
+          "Automated content workflows, teacher onboarding, and scheduling for operations supporting 50+ teachers and 1,000+ learners, reducing manual effort by 40%.",
+          "Conducted 20+ teacher and student interviews to inform AI features such as question generation and teacher analytics.",
+          "Defined success metrics for engagement, retention, NPS, and operational efficiency.",
+        ],
+      },
     ],
   },
   {
-    company: "Hugsy",
+    id: "hugsy",
+    name: "Hugsy",
     image: "/images/hugsy.jpg",
-    id: "hugsy-work",
-    role: "Product Management Intern",
-    period: "2026",
-    location: "Remote",
-    summary: "Worked on onboarding, engagement, and launch for an early-stage couples app across mobile and web.",
-    contributions: [
-      "Wrote product requirements, made wireframes, and coordinated updates with design and engineering.",
-      "Reviewed 10+ couples and social apps, then designed experiments for onboarding, prompts, and referrals.",
-      "Led launch content across X, Reddit, and Instagram, supporting 1,000+ initial visits and 5,000–10,000 campaign views.",
+    roles: [
+      {
+        id: "hugsy-work",
+        role: "Product Management Intern",
+        period: "2026",
+        location: "Remote",
+        summary: "Worked on onboarding, engagement, and launch for an early-stage couples app across mobile and web.",
+        contributions: [
+          "Wrote product requirements, made wireframes, and coordinated updates with design and engineering.",
+          "Reviewed 10+ couples and social apps, then designed experiments for onboarding, prompts, and referrals.",
+          "Led launch content across X, Reddit, and Instagram, supporting 1,000+ initial visits and 5,000–10,000 campaign views.",
+        ],
+      },
     ],
   },
 ];
@@ -48,27 +56,37 @@ export default function Work() {
   return (
     <div className="portfolio-stack work-page">
       <div className="experience-list">
-        {roles.map(({ company, image, id, role, location, period, summary, contributions }) => (
-          <details className="portfolio-role" id={id} key={id}>
-            <summary className="portfolio-role-heading">
-              <img src={image} width="48" height="48" alt="" />
-              <span className="experience-heading-copy">
-                <strong>{company}</strong>
-                <span>{role}</span>
-                <span className="portfolio-meta">{location} · {period}</span>
-              </span>
-              <ChevronDown className="experience-chevron" size={18} aria-hidden="true" />
-            </summary>
-            <div className="portfolio-detail-body experience-body">
-              <p>{summary}</p>
-              {contributions && (
-                <ul>
-                  {contributions.map(contribution => <li key={contribution}>{contribution}</li>)}
-                </ul>
-              )}
-              {id === "flurn-work" && <Link to="/projects#flurn-projects">Flurn case studies</Link>}
+        {companies.map(company => (
+          <section className="experience-company" key={company.id} aria-labelledby={`${company.id}-company`}>
+            <img className="experience-logo" src={company.image} width="48" height="48" alt="" />
+            <div>
+              <h2 id={`${company.id}-company`}>{company.name}</h2>
+              <ol className={company.roles.length > 1 ? "experience-roles experience-progression" : "experience-roles"} role="list">
+                {company.roles.map(({ id, role, location, period, summary, contributions }) => (
+                  <li key={id}>
+                    <details className="portfolio-role" id={id}>
+                      <summary className="portfolio-role-heading">
+                        <span className="experience-heading-copy">
+                          <strong>{role}</strong>
+                          <span className="portfolio-meta">{location} · {period}</span>
+                        </span>
+                        <ChevronDown className="experience-chevron" size={18} aria-hidden="true" />
+                      </summary>
+                      <div className="experience-body">
+                        <p>{summary}</p>
+                        {contributions && (
+                          <ul>
+                            {contributions.map(contribution => <li key={contribution}>{contribution}</li>)}
+                          </ul>
+                        )}
+                        {id === "flurn-work" && <Link to="/projects#flurn-projects">Flurn case studies</Link>}
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ol>
             </div>
-          </details>
+          </section>
         ))}
       </div>
       <section id="certifications" aria-labelledby="certifications-title">
