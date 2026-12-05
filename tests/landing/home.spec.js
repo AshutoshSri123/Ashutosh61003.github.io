@@ -72,33 +72,58 @@ test("theme switches immediately and both portraits remain preloaded", async ({
     "rgb(252, 252, 252)",
   );
 });
-test("the name opens the blue portfolio and its existing links work", async ({
-  page,
-}) => {
+test("the homepage navbar opens the editorial portfolio and its own navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await page
-    .getByRole("link", { name: "Ashutosh Srivastava — open portfolio" })
-    .click();
+  await page.getByRole("navigation", { name: "Desktop navigation" }).getByRole("link", { name: "Portfolio" }).click();
   await expect(page).toHaveURL(/\/portfolio$/);
-  await expect(
-    page.getByRole("heading", {
-      name: "I turn messy product ideas into shipped systems.",
-    }),
-  ).toBeVisible();
-  await expect(page.locator("html")).toHaveClass(/portfolio-mode/);
-  expect(
-    await page
-      .locator("h1")
-      .first()
-      .evaluate((el) => getComputedStyle(el).color),
-  ).toBe("rgb(6, 31, 111)");
-  await page.goto("/portfolio/work");
-  await expect(page.locator(".work-page")).toBeVisible();
-  await page.goto("/portfolio/projects");
-  await expect(page.locator(".projects-page")).toBeVisible();
-  await page.goto("/portfolio/contact");
-  await expect(page.locator(".contact-page")).toBeVisible();
+
+  const heading = page.getByRole("heading", { name: "Ashutosh Srivastava", exact: true });
+  await expect(heading).toHaveCSS("font-style", "italic");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(252, 252, 252)");
+  await expect(page.getByRole("main").locator("img")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Résumé (PDF)" })).toHaveAttribute("href", "/files/AshutoshSrivastavaResume.pdf");
+
+  const dock = page.getByRole("navigation", { name: "Portfolio navigation" });
+  await expect(page.getByRole("navigation")).toHaveCount(1);
+  await expect(dock.getByRole("link")).toHaveText(["Overview", "Work", "Projects", "Certifications", "Contact"]);
+  for (const [label, title] of [["Work", "Experience"], ["Projects", "Projects"], ["Certifications", "Certifications"], ["Contact", "Contact"], ["Overview", "Ashutosh Srivastava"]]) {
+    const link = dock.getByRole("link", { name: label });
+    await link.click();
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(link).toHaveAttribute("aria-current", "page");
+  }
 });
+
+test("the mobile portfolio keeps the theme and exposes projects and credentials on direct routes", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Portfolio" }).click();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(4, 4, 4)");
+  await expect(page.getByRole("link", { name: "Home", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Login", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Portfolio navigation" }).getByRole("link", { name: "Certifications" })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+  await page.goto("/portfolio/projects/");
+  await expect(page.getByRole("link", { name: "Projects", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator(".portfolio-detail")).toHaveCount(23);
+  const project = page.locator(".portfolio-detail").filter({ hasText: "Parkinson’s Detection" });
+  await project.locator("summary").click();
+  await expect(project.getByRole("link", { name: "Project report" })).toHaveAttribute("href", "/files/parkinsons-disease-report.pdf");
+
+  await page.goto("/portfolio/certifications/");
+  await expect(page.locator(".portfolio-credentials a")).toHaveCount(9);
+  await expect(page.getByRole("link", { name: "Azure AI Fundamentals (AI-900)" })).toHaveAttribute("href", /^https:\/\/drive\.google\.com/);
+  await page.goto("/portfolio/work#hugsy-work");
+  await expect(page.getByRole("heading", { name: "Hugsy" })).toBeInViewport();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await page.goto("/");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(252, 252, 252)");
+});
+
 test("retired personal pages return to the minimal homepage", async ({
   page,
 }) => {
@@ -154,7 +179,7 @@ test("mobile header clock ticks and the full-width menu wraps the toggle", async
   await expect(page.locator(".mobile-menu-surface path")).toBeVisible();
 });
 
-test("personal destinations stay empty and only the second shortcut opens the blue portfolio", async ({ page }) => {
+test("personal destinations stay empty and only the second shortcut opens the portfolio", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const dock = page.getByRole("navigation", { name: "Main navigation" });
@@ -354,6 +379,7 @@ for (const [width, height] of [[390, 844], [320, 568], [1440, 900]]) {
   test(`timeline scrolls around a central focus at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/timeline/");
+    await page.locator(".life-timeline").evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
     await expect(page.getByRole("heading", { name: "A life, so far.", exact: true })).toBeVisible();
     const scroller = page.getByRole("region", { name: "Life timeline, scroll to explore" });
     const current = page.locator(".life-event[aria-current=step]");
@@ -424,6 +450,7 @@ for (const [width, height] of [[1240, 1000], [390, 844], [320, 568], [844, 390]]
   test(`portrait and editorial introduction fit ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/');
+    await page.locator('.landing-profile').evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
     const portrait = await page.locator('.landing-portrait').boundingBox();
     const heading = await page.locator('.landing-content h1').boundingBox();
     const intro = await page.locator('.landing-intro').boundingBox();

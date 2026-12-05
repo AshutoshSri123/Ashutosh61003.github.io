@@ -7,7 +7,6 @@ import {
   useLocation,
 } from "react-router-dom";
 import Landing from "./pages/Landing";
-import "./styles/white-theme.css";
 const Portfolio = React.lazy(() => import("./pages/Portfolio"));
 function Layout() {
   const { pathname } = useLocation();
@@ -15,7 +14,6 @@ function Layout() {
   React.useLayoutEffect(() => {
     document.documentElement.classList.toggle("landing-mode", !portfolio);
     document.documentElement.classList.toggle("portfolio-mode", portfolio);
-    if (portfolio) document.documentElement.classList.remove("personal-dark");
     return () =>
       document.documentElement.classList.remove(
         "landing-mode",

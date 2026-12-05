@@ -12,7 +12,7 @@ The active site consists of a minimal homepage at `/` and the professional portf
 - `--content-width: 44rem` (704px). `.text-column` supplies a left-aligned reading layout with 5rem vertical padding for future content.
 - Future pages should fit one screen. Use the defaults without adding a scrolling feed or long homepage.
 
-The professional portfolio keeps its blue palette and wider established layout, while using the shared font stack.
+The professional portfolio uses the homepage’s light and dark palette, Newsreader Italic headings, and a 640px reading column. It has a dedicated bottom dock with Overview, Work, Projects, Certifications, and Contact. Project details expand in place. The portfolio shares the personal theme preference. Portfolio navigation stays under `/portfolio`, including redirects from retired portfolio routes.
 
 ## Homepage
 
@@ -45,6 +45,6 @@ The existing Firebase project is retained. Its display name and OAuth app name a
 
 ## Life timeline
 
-Timeline replaces Photos in the eighth menu position and uses a history icon. `/timeline` and `/timeline/` show “A life, so far.” and eleven short chapters, starting with birth on 6 October 2003. The chronology follows the supplied schools, Class 10 in 2019, Kota/Resonance, Class 12 in 2021, the JEE drop year, VIT-AP (2022–26), and Flurn in Bangalore (2026). Early school dates are approximate; dates not supplied are labelled by school period. The former personal `/photography` URL redirects here. Professional portfolio photography is preserved.
+Timeline replaces Photos in the eighth menu position and uses a history icon. `/timeline` and `/timeline/` show “A life, so far.” and eleven short chapters, starting with birth on 6 October 2003. The chronology follows the supplied schools, Class 10 in 2019, Kota/Resonance, Class 12 in 2021, the JEE drop year, VIT-AP (2022–26), and Flurn in Bangalore (2026). Early school dates are approximate; dates not supplied are labelled by school period. The former personal `/photography` URL redirects here.
 
 Only the timeline introduces this scrollable story; the landing shell and homepage remain fixed. A thin ruler sits left of the events. The nearest event to the centre receives full emphasis, while adjacent events fade toward the edges. First and last events can reach the same central focal point. Keyboard scrolling, small screens, light/dark mode, and reduced motion are supported. The administrator can edit the heading and individual chapters, add or remove chapters, and publish through `sitePages/timeline`; other users have view access. Conflicting edits retain the local draft. Default biography content is in `src/pages/timeline-data.js` and remains visible without a Firebase connection.

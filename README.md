@@ -1,9 +1,9 @@
 # Ashutosh Srivastava
 
-A minimal personal homepage and the existing blue professional portfolio.
+A minimal personal homepage and a professional portfolio with the same editorial style.
 
 - `/` — a softly feathered portrait and name; the name opens the portfolio
-- `/portfolio` — professional work, projects and contact details
+- `/portfolio` — professional experience, project case studies, certifications, résumé, and contact details
 
 Light/dark modes remain available. The homepage fits one screen without scrolling.
 

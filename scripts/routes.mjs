@@ -3,6 +3,7 @@ export const portfolioRoutes = [
   "portfolio/projects",
   "portfolio/project",
   "portfolio/work",
+  "portfolio/certifications",
   "portfolio/contact",
   "portfolio/identity",
   "portfolio/thoughts",

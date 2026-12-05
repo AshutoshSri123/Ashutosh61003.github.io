@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Moon, Sun, Home, Briefcase, Layers, Mail, Plus, User, BookOpen, History, Lightbulb, LogIn } from "lucide-react";
 import "./Landing.css";
 import Timeline from "./Timeline";
+import useSiteTheme from "./useSiteTheme";
 import ReactMarkdown from "react-markdown";
 
 // Unsupported or disabled vibration must never interrupt navigation.
@@ -209,15 +210,8 @@ export default function Landing() {
     setSelection(-1);
   }, [pathname]);
   const pageRef = useRef(null);
-  const [dark, setDark] = useState(() => {
-    try {
-      return localStorage.getItem("personal-theme") === "dark";
-    } catch {
-      return false;
-    }
-  });
+  const [dark, toggleTheme] = useSiteTheme();
   useLayoutEffect(() => {
-    document.documentElement.classList.toggle("personal-dark", dark);
     // Restart CSS entrances without remounting forms, navigation, or account state.
     const entranceElements = [...(pageRef.current?.querySelectorAll("*") || [])]
       .filter((element) => /landing-(text|chrome)-enter/.test(getComputedStyle(element).animationName));
@@ -226,12 +220,6 @@ export default function Landing() {
       void pageRef.current.offsetHeight;
       entranceElements.forEach((element) => { element.style.removeProperty("animation"); });
     }
-    try {
-      localStorage.setItem("personal-theme", dark ? "dark" : "light");
-    } catch {
-      /* Optional preference storage. */
-    }
-    return () => document.documentElement.classList.remove("personal-dark");
   }, [dark]);
   return (
     <main ref={pageRef} className="landing-page" aria-label="Ashutosh Srivastava">
@@ -239,7 +227,7 @@ export default function Landing() {
       <button
         className="landing-theme"
         type="button"
-        onClick={() => setDark((value) => !value)}
+        onClick={toggleTheme}
         aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
         aria-pressed={dark}
       >

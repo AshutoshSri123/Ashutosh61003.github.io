@@ -6,16 +6,18 @@
   font-weight: 400;
   font-display: swap;
 }
-html.landing-mode {
+html:is(.landing-mode, .portfolio-mode) {
   --c-text-main: #222222;
   --landing-bg: #fcfcfc;
   --landing-text: #222222;
   background: var(--landing-bg);
-  height: 100%;
-  overflow: hidden;
   color-scheme: light;
 }
-html.landing-mode.personal-dark {
+html.landing-mode {
+  height: 100%;
+  overflow: hidden;
+}
+html:is(.landing-mode, .portfolio-mode).personal-dark {
   --landing-bg: #040404;
   --landing-text: #e8e8e8;
   color-scheme: dark;
