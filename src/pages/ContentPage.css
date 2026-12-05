@@ -261,6 +261,11 @@ html.reading-mode body {
   color: var(--landing-bg);
 }
 
+.message-send:disabled:not([data-status="sending"], [data-status="sent"]) {
+  opacity: .35;
+  cursor: default;
+}
+
 .message-send[data-status="sending"] svg {
   animation: message-spin 850ms linear infinite;
 }

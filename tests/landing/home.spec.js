@@ -151,6 +151,17 @@ test("the public contact form submits without an account", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Email" })).toHaveAttribute("href", "mailto:ashu.61003@gmail.com");
   await page.getByLabel("Your name").fill("Portfolio Visitor");
   await page.getByLabel("Email address").fill("visitor@example.com");
+  const send = page.getByRole("button", { name: "Send message", exact: true });
+  const message = page.getByLabel("Message", { exact: true });
+  await expect(send).toBeDisabled();
+  await expect(send).toHaveCSS("opacity", "0.35");
+  await message.fill("   ");
+  await expect(send).toBeDisabled();
+  await page.getByLabel("Message", { exact: true }).fill("I’d like to talk about a project.");
+  await expect(send).toBeEnabled();
+  await expect(send).toHaveCSS("opacity", "1");
+  await message.clear();
+  await expect(send).toBeDisabled();
   await page.getByLabel("Message", { exact: true }).fill("I’d like to talk about a project.");
   const request = page.waitForRequest("https://formsubmit.co/ajax/*");
   await page.getByRole("button", { name: "Send message" }).click();

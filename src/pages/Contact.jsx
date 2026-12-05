@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowUp, Check, Loader2 } from "lucide-react";
+import { Check, Loader2, SendHorizontal } from "lucide-react";
 
 const email = "ashu.61003@gmail.com";
 const contacts = [
@@ -12,9 +12,11 @@ const contacts = [
 
 export default function Contact() {
   const [status, setStatus] = useState("idle");
+  const [draft, setDraft] = useState("");
+  const hasMessage = draft.trim().length > 0;
   const sending = status === "sending";
   const sent = status === "sent";
-  const SendIcon = sending ? Loader2 : sent ? Check : ArrowUp;
+  const SendIcon = sending ? Loader2 : sent ? Check : SendHorizontal;
 
   async function sendMessage(event) {
     event.preventDefault();
@@ -39,6 +41,7 @@ export default function Contact() {
       const result = await response.json();
       if (!response.ok || String(result.success) !== "true") throw new Error("Unable to send message");
       form.reset();
+      setDraft("");
       setStatus("sent");
     } catch {
       setStatus("error");
@@ -53,12 +56,12 @@ export default function Contact() {
         <div className="message-field">
           <label htmlFor="contact-message">Message</label>
           <div className="message-box">
-            <textarea id="contact-message" name="message" rows={4} required />
+            <textarea id="contact-message" name="message" rows={4} value={draft} onChange={event => setDraft(event.target.value)} required />
             <button
               type="submit"
               className="message-send"
               data-status={status}
-              disabled={sending || sent}
+              disabled={sending || sent || !hasMessage}
               aria-label={sending ? "Sending message" : sent ? "Message sent" : "Send message"}
             >
               <SendIcon size={21} aria-hidden="true" />
