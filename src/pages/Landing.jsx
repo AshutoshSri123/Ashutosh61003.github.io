@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { Link, useLocation, Outlet } from "react-router-dom";
 import { Moon, Sun, Home, Briefcase, Layers, Mail, ArrowUpRight } from "lucide-react";
 import "./Landing.css";
@@ -19,24 +19,6 @@ const pages = [
   { label: "Contact", to: "/contact", icon: Mail },
 ];
 const resumeUrl = "/files/AshutoshSrivastavaResume.pdf";
-
-function LocalDateTime() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  const day = now.getDate();
-  const suffix = day % 100 >= 11 && day % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[day % 10] || "th");
-  return (
-    <div className="landing-datetime" aria-live="off">
-      <time className="landing-clock" dateTime={now.toISOString()} aria-label="Your local time">{now.toLocaleTimeString("en-GB", { hour12: false })}</time>
-      <time className="landing-date" dateTime={`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`}>
-        {day}{suffix} {now.toLocaleDateString("en-GB", { month: "long" })} {now.getFullYear()}
-      </time>
-    </div>
-  );
-}
 
 export default function Landing({ dark, toggleTheme }) {
   const { pathname: rawPathname, hash } = useLocation();
@@ -69,7 +51,6 @@ export default function Landing({ dark, toggleTheme }) {
   }, [dark]);
   return (
     <main ref={pageRef} className={reading ? "landing-page reading-page" : "landing-page"} aria-label="Ashutosh Srivastava">
-      <LocalDateTime />
       <button
         className="landing-theme"
         type="button"
@@ -108,7 +89,7 @@ export default function Landing({ dark, toggleTheme }) {
           </div>
           <div className="landing-profile-copy">
             <h1>Ashutosh Srivastava</h1>
-            <p className="landing-subtitle">Product engineer</p>
+            <p className="landing-subtitle">Product thinking, hands-on building</p>
           </div>
         </header>
         <div className="landing-intro">

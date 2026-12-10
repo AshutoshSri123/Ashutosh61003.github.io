@@ -253,14 +253,10 @@ for (const company of ["Flurn", "Hugsy"]) {
   });
 }
 
-test("mobile clock ticks and the overview fits above the labeled dock", async ({ page }) => {
+test("the mobile header omits date and time and the overview fits above the dock", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
-  const clock = page.locator(".landing-clock");
-  await expect(clock).toHaveText(/\d{2}:\d{2}:\d{2}/);
-  const initial = await clock.textContent();
-  await expect(clock).not.toHaveText(initial);
-  await expect(page.locator(".landing-date")).toHaveText(/\d{1,2}(st|nd|rd|th) [A-Z][a-z]+ \d{4}/);
+  await expect(page.locator("time")).toHaveCount(0);
   const intro = await page.locator(".landing-intro").boundingBox();
   const dock = await page.getByRole("navigation").boundingBox();
   expect(intro.y + intro.height).toBeLessThan(dock.y);
