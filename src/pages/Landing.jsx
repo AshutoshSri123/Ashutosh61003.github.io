@@ -89,7 +89,7 @@ export default function Landing({ dark, toggleTheme }) {
           </div>
           <div className="landing-profile-copy">
             <h1>Ashutosh Srivastava</h1>
-            <p className="landing-subtitle">Product thinking, hands-on building</p>
+            <p className="landing-subtitle">Product Engineer · Product Manager · Product Builder</p>
           </div>
         </header>
         <div className="landing-intro">
