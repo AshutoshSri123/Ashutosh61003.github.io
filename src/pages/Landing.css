@@ -198,7 +198,7 @@ html.landing-mode {
   text-decoration: none;
 }
 .site-navigation a { border-radius: 18px; }
-.site-resume { aspect-ratio: 1; border-radius: 18px; }
+.site-resume { aspect-ratio: 1; }
 .site-navigation a[aria-current], .site-navigation a:hover, .site-resume:hover { background: #e5e5e5; }
 .personal-dark :is(.site-navigation, .site-resume) { background: #171719; border-color: #363638; }
 .personal-dark :is(.site-navigation a[aria-current], .site-navigation a:hover, .site-resume:hover) { background: #29292b; }
