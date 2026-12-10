@@ -161,6 +161,7 @@ html.landing-mode {
 
 /* One labeled dock across viewport sizes. */
 .site-dock {
+  --dock-highlight: #e5e5e5;
   --dock-padding: 6px;
   --dock-link-height: 56px;
   --dock-size: calc(var(--dock-link-height) + 2 * var(--dock-padding) + 2px);
@@ -197,11 +198,25 @@ html.landing-mode {
   line-height: 1.4;
   text-decoration: none;
 }
-.site-navigation a { border-radius: 18px; }
+.site-navigation a {
+  position: relative;
+  isolation: isolate;
+  border-radius: 18px;
+}
+.site-navigation a:not([aria-current]):hover::before {
+  content: "";
+  position: absolute;
+  inset: 0 4px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--dock-highlight);
+  pointer-events: none;
+}
 .site-resume { aspect-ratio: 1; }
-.site-navigation a[aria-current], .site-navigation a:hover, .site-resume:hover { background: #e5e5e5; }
+.site-navigation a[aria-current], .site-resume:hover { background: var(--dock-highlight); }
+.personal-dark .site-dock { --dock-highlight: #29292b; }
 .personal-dark :is(.site-navigation, .site-resume) { background: #171719; border-color: #363638; }
-.personal-dark :is(.site-navigation a[aria-current], .site-navigation a:hover, .site-resume:hover) { background: #29292b; }
+.personal-dark .site-resume:hover { background: var(--dock-highlight); }
 
 @media (max-width: 600px) {
   .site-dock { --dock-padding: 4px; --dock-link-height: 52px; }
