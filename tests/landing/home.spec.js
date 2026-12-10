@@ -452,9 +452,19 @@ for (const width of [280, 320, 390, 601, 844, 1440]) {
     }));
     expect(new Set(boxes.map(box => box.y)).size).toBe(1);
     expect(boxes.every(box => box.below && box.visible && box.fits)).toBe(true);
+    const resume = page.getByRole('link', { name: 'Resume (opens in a new tab)', exact: true });
+    await expect(resume).toHaveAttribute('href', '/files/AshutoshSrivastavaResume.pdf');
+    await expect(resume).toHaveAttribute('target', '_blank');
+    const dockBox = await nav.boundingBox();
+    const resumeBox = await resume.boundingBox();
+    expect(resumeBox.x).toBeGreaterThan(dockBox.x + dockBox.width);
+    expect(resumeBox.x + resumeBox.width).toBeLessThanOrEqual(width);
+    expect(resumeBox.width).toBeCloseTo(resumeBox.height);
+    expect(resumeBox.height).toBeCloseTo(dockBox.height);
     await nav.getByRole('link', { name: 'Work', exact: true }).click();
     await expect(page).toHaveURL(/\/work$/);
     await expect(nav).toBeVisible();
+    await expect(resume).toBeVisible();
   });
 }
 

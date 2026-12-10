@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, Outlet } from "react-router-dom";
-import { Moon, Sun, Home, Briefcase, Layers, Mail } from "lucide-react";
+import { Moon, Sun, Home, Briefcase, Layers, Mail, ArrowUpRight } from "lucide-react";
 import "./Landing.css";
 
 // Unsupported or disabled vibration must never interrupt navigation.
@@ -18,6 +18,7 @@ const pages = [
   { label: "Projects", to: "/projects", icon: Layers },
   { label: "Contact", to: "/contact", icon: Mail },
 ];
+const resumeUrl = "/files/AshutoshSrivastavaResume.pdf";
 
 function LocalDateTime() {
   const [now, setNow] = useState(() => new Date());
@@ -113,19 +114,25 @@ export default function Landing({ dark, toggleTheme }) {
         <div className="landing-intro">
           <p>I’m a VIT-AP graduate who likes figuring out where people get stuck and building something to make that part easier.</p>
           <p>I’m a product engineer at <Link to="/work">Flurn</Link>, where I’ve built tools for teachers and content teams. At <Link to="/work">Hugsy</Link>, I worked on onboarding and growth for a couples app.</p>
-          <p>I keep a record of my <Link to="/projects">projects</Link> and <Link to="/work#certifications">certifications</Link>. My <a href="/files/AshutoshSrivastavaResume.pdf" target="_blank" rel="noreferrer">Resume</a> has more about my work.</p>
+          <p>I keep a record of my <Link to="/projects">projects</Link> and <Link to="/work#certifications">certifications</Link>. My <a href={resumeUrl} target="_blank" rel="noreferrer">Resume</a> has more about my work.</p>
           <p>If you’re working on something you’d like to talk through, I’d love to hear about it. Feel free to <Link to="/contact">get in touch</Link>.</p>
         </div>
       </div>}
       <Outlet />
-      <nav className="site-navigation" aria-label="Main navigation">
-        {pages.map(({ label, to, icon: Icon }) => (
-          <Link key={label} to={to} aria-current={pathname === to ? "page" : undefined} onClick={() => haptic()}>
-            <Icon size={23} strokeWidth={1.6} aria-hidden="true" />
-            <span>{label}</span>
-          </Link>
-        ))}
-      </nav>
+      <div className="site-dock">
+        <nav className="site-navigation" aria-label="Main navigation">
+          {pages.map(({ label, to, icon: Icon }) => (
+            <Link key={label} to={to} aria-current={pathname === to ? "page" : undefined} onClick={() => haptic()}>
+              <Icon size={23} strokeWidth={1.6} aria-hidden="true" />
+              <span>{label}</span>
+            </Link>
+          ))}
+        </nav>
+        <a className="site-resume" href={resumeUrl} target="_blank" rel="noreferrer" aria-label="Resume (opens in a new tab)" onClick={() => haptic()}>
+          <ArrowUpRight size={23} strokeWidth={1.6} aria-hidden="true" />
+          <span>Resume</span>
+        </a>
+      </div>
     </main>
   );
 }
