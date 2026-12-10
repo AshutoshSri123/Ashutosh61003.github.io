@@ -278,7 +278,7 @@ for (const mode of ["missing", "throws"]) {
   });
 }
 
-test("Work shows role summaries and expands the original experience details", async ({ page }) => {
+test("Work shows role summaries and expands the current experience details", async ({ page }) => {
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/work");
@@ -287,12 +287,15 @@ test("Work shows role summaries and expands the original experience details", as
     await expect(flurn.getByRole("button")).toHaveCount(2);
     await expect(flurn.locator("#flurn-engineer button")).toContainText("Product Engineer");
     await expect(page.locator("#flurn-engineer button")).toContainText("Aug 2026 – Present · Full-time");
+    await page.locator("#flurn-engineer button").click();
+    await expect(flurn.getByText(/I built Orbit/)).toBeVisible();
+    await expect(page.locator("#hugsy-work button")).toContainText("Founding Product Intern");
     await expect(page.locator("#hugsy-work button")).toContainText("Feb – Mar 2026");
     const internship = page.locator("#flurn-work");
     await expect(internship.getByRole("button")).toContainText("Apr – Jul 2026 · 4 months");
     await expect(internship.locator(".experience-body")).toBeHidden();
     await internship.getByRole("button").click();
-    await expect(internship.getByText(/Coordinated three major releases/)).toBeVisible();
+    await expect(internship.getByText(/Instructor Onboarding Portal/)).toBeVisible();
     for (const [company, file] of [["Flurn", "flurn.jpeg"], ["Hugsy", "hugsy.jpg"]]) {
       const logo = page.getByRole("region", { name: company, exact: true }).locator("img");
       await expect(logo).toBeVisible();
