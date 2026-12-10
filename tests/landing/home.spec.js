@@ -291,6 +291,10 @@ test("Work shows role summaries and expands the current experience details", asy
     await expect(flurn.getByText(/I built Orbit/)).toBeVisible();
     await expect(page.locator("#hugsy-work button")).toContainText("Founding Product Intern");
     await expect(page.locator("#hugsy-work button")).toContainText("Feb – Mar 2026");
+    const roleTitlePositions = await page.locator(".experience-heading-copy strong").evaluateAll(
+      titles => titles.map(title => title.getBoundingClientRect().left),
+    );
+    expect(new Set(roleTitlePositions).size).toBe(1);
     const internship = page.locator("#flurn-work");
     await expect(internship.getByRole("button")).toContainText("Apr – Jul 2026 · 4 months");
     await expect(internship.locator(".experience-body")).toBeHidden();

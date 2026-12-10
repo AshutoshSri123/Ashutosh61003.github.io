@@ -101,10 +101,11 @@ html.reading-mode body {
   list-style: none;
 }
 
-.experience-roles > li { position: relative; }
+.experience-roles > li {
+  position: relative;
+  padding-inline-start: 1.25rem;
+}
 .experience-roles > li + li { margin-top: .85rem; }
-
-.experience-progression > li { padding-inline-start: 1.25rem; }
 
 .experience-progression > li::before {
   content: "";
