@@ -5,7 +5,7 @@ for (const [width, height] of [
   [320, 568],
   [844, 390],
 ]) {
-  test(`minimal homepage fits ${width}×${height} without scrolling`, async ({
+  test(`homepage content is reachable at ${width}×${height}`, async ({
     page,
   }) => {
     const errors = [];
@@ -16,15 +16,11 @@ for (const [width, height] of [
       page.getByRole("heading", { name: "Ashutosh Srivastava" }),
     ).toBeVisible();
     await expect(page.getByRole("heading", { name: "Ashutosh Srivastava", exact: true })).toBeVisible();
-    await page.mouse.wheel(0, 900);
-    expect(
-      await page.evaluate(() => ({
-        height: document.documentElement.scrollHeight,
-        width: document.documentElement.scrollWidth,
-        scroll: scrollY,
-        body: document.body.scrollTop,
-      })),
-    ).toEqual({ height, width, scroll: 0, body: 0 });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const intro = await page.locator(".landing-intro").boundingBox();
+    const dock = await page.getByRole("navigation").boundingBox();
+    expect(intro.y + intro.height).toBeLessThan(dock.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await expect(page.locator(".landing-portrait")).toHaveCSS(
       "border-radius",
       "50%",
@@ -253,13 +249,10 @@ for (const company of ["Flurn", "Hugsy"]) {
   });
 }
 
-test("the mobile header omits date and time and the overview fits above the dock", async ({ page }) => {
+test("the mobile header omits date and time", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
   await expect(page.locator("time")).toHaveCount(0);
-  const intro = await page.locator(".landing-intro").boundingBox();
-  const dock = await page.getByRole("navigation").boundingBox();
-  expect(intro.y + intro.height).toBeLessThan(dock.y);
 });
 
 for (const mode of ["missing", "throws"]) {
@@ -345,7 +338,6 @@ for (const [width, height] of [[1240, 1000], [390, 844], [320, 568], [844, 390]]
     expect(portrait.width).toBeCloseTo(portrait.height, 0);
     expect(heading.x).toBeGreaterThanOrEqual(portrait.x + portrait.width);
     expect(intro.y).toBeGreaterThan(portrait.y + portrait.height);
-    expect(intro.y + intro.height).toBeLessThan(height - (width <= 600 ? 90 : 10));
     await expect(page.locator('.landing-content h1')).toHaveCSS('font-style', 'italic');
     await expect(page.locator('.landing-portrait')).toHaveCSS('border-radius', '50%');
     await page.emulateMedia({ colorScheme: 'dark' });

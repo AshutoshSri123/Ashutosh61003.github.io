@@ -7,7 +7,11 @@
   font-display: swap;
 }
 html.landing-mode {
+  overflow-y: auto;
   scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+}
+html.landing-mode body {
+  height: auto;
 }
 .landing-page {
   min-height: 100svh;
@@ -198,7 +202,7 @@ html.landing-mode {
   isolation: isolate;
   border-radius: 18px;
 }
-.site-navigation a:not([aria-current]):hover::before {
+.site-navigation a:is([aria-current], :hover)::before {
   content: "";
   position: absolute;
   inset: 0 4px;
@@ -208,7 +212,7 @@ html.landing-mode {
   pointer-events: none;
 }
 .site-resume { aspect-ratio: 1; }
-.site-navigation a[aria-current], .site-resume:hover { background: var(--dock-highlight); }
+.site-resume:hover { background: var(--dock-highlight); }
 .personal-dark .site-dock { --dock-highlight: #29292b; }
 .personal-dark :is(.site-navigation, .site-resume) { background: #171719; border-color: #363638; }
 .personal-dark .site-resume:hover { background: var(--dock-highlight); }
