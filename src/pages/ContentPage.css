@@ -107,7 +107,7 @@ html.reading-mode body {
 }
 .experience-roles > li + li { margin-top: .85rem; }
 
-.experience-progression > li::before {
+.experience-roles > li::before {
   content: "";
   position: absolute;
   inset-block-start: .47rem;
@@ -118,7 +118,7 @@ html.reading-mode body {
   background: var(--portfolio-muted);
 }
 
-.experience-progression > li:not(:last-child)::after {
+.experience-roles > li:not(:last-child)::after {
   content: "";
   position: absolute;
   inset-block: 1.12rem -.99rem;

@@ -65,7 +65,7 @@ export default function Work() {
             <img className="experience-logo" src={company.image} width="48" height="48" alt="" />
             <div>
               <h2 id={`${company.id}-company`}>{company.name}</h2>
-              <ol className={company.roles.length > 1 ? "experience-roles experience-progression" : "experience-roles"} role="list">
+              <ol className="experience-roles" role="list">
                 {company.roles.map(({ id, role, location, period, summary, contributions }) => (
                   <li key={id}>
                     <div className="portfolio-role" id={id}>
